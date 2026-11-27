@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { board, media, socialLinks } from "@/data/club";
 import { useScrollProgress } from "@/hooks/use-site-effects";
+import { isDemoMode } from "@/lib/portal-api";
 
 export type SitePath =
   | "/about"
@@ -181,8 +182,14 @@ export function SiteFooter({ items }: { items: NavItem[] }) {
 /** Shared public shell: skip link, header, footer and back-to-top on every page. */
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { progress, pastHero } = useScrollProgress();
+  const demo = isDemoMode();
   return (
     <>
+      {demo && (
+        <div role="status" className="demo-banner">
+          Development demo — sample data only, not real club records.
+        </div>
+      )}
       <a href="#main" className="skip-link">
         Skip to content
       </a>

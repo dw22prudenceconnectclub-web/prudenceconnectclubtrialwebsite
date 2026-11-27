@@ -102,7 +102,7 @@ function Login() {
               Sample data only. Pick a role to see the matching portal.
             </p>
             <div className="mt-3 grid gap-2">
-              {[
+              {([\
                 ["admin@demo.local", "President / Admin"],
                 ["director@demo.local", "Director"],
                 ["member@demo.local", "Member"],
