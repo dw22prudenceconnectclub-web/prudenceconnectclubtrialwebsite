@@ -5,7 +5,14 @@ export const statItems = [
   { key: "participations", label: "Total participations", detail: "Every contribution counts" },
   { key: "certificates", label: "Certificates issued", detail: "Celebrating commitment" },
 ] as const;
-export const categories = ["All events", "Quiz", "Webinar", "Service Project", "Festival", "Workshop"] as const;
+export const categories = [
+  "All events",
+  "Quiz",
+  "Webinar",
+  "Service Project",
+  "Festival",
+  "Workshop",
+] as const;
 export type Category = (typeof categories)[number];
 export type EventStatus = "completed" | "pending";
 export type ClubEvent = {
@@ -19,18 +26,35 @@ export const events: ClubEvent[] = [
   { title: "Orientation Session", date: "2026-10-04", category: "Workshop", status: "completed" },
   { title: "Cyber Shield", date: "2026-10-08", category: "Webinar", status: "completed" },
   { title: "Naivedyam 5.0", date: "2026-10-16", category: "Festival", status: "completed" },
-  { title: "Digital Marketing Unlocked", date: "2026-10-18", category: "Webinar", status: "completed" },
-  { title: "From Classroom To Industry: Building Your Future in AI/ML", date: "2026-10-24", category: "Webinar", status: "completed" },
+  {
+    title: "Digital Marketing Unlocked",
+    date: "2026-10-18",
+    category: "Webinar",
+    status: "completed",
+  },
+  {
+    title: "From Classroom To Industry: Building Your Future in AI/ML",
+    date: "2026-10-24",
+    category: "Webinar",
+    status: "completed",
+  },
   { title: "Project Chetna", date: "2026-10-30", category: "Service Project", status: "completed" },
   { title: "Project Alpana", date: "2026-11-09", category: "Service Project", status: "completed" },
-  { title: "Root Skills 2.0 Phase 3", date: "2026-11-13", category: "Workshop", status: "completed" },
+  {
+    title: "Root Skills 2.0 Phase 3",
+    date: "2026-11-13",
+    category: "Workshop",
+    status: "completed",
+  },
   { title: "AI Unlocked Webinar", date: "2026-11-21", category: "Webinar", status: "completed" },
   { title: "Eat Smart Live Better", date: "2026-11-25", category: "Webinar", status: "completed" },
   { title: "CyberQuest", date: "2026-11-26", category: "Quiz", status: "completed" },
   { title: "Quiz O Mania", date: "2026-11-27", category: "Quiz", status: "pending" },
 ];
 export function filterEvents(category: Category) {
-  return events.filter((event) => category === "All events" || event.category === category).reverse();
+  return events
+    .filter((event) => category === "All events" || event.category === category)
+    .reverse();
 }
 export function upcomingEvents() {
   return events.filter((event) => event.status === "pending");
@@ -69,29 +93,53 @@ export const avenues = [
 
 // Collaboration categories the club is open to. These are invitations, not announced partners.
 export const collabs = [
-  { name: "Community organisations", initials: "CO", description: "Local service initiatives, outreach drives and awareness campaigns." },
-  { name: "Learning partners", initials: "LP", description: "Skill-building sessions, expert talks and structured learning programmes." },
-  { name: "Fellow Interact clubs", initials: "IC", description: "Joint projects, shared resources and exchange of good practice." },
-  { name: "Youth organisations", initials: "YO", description: "Initiatives that empower young people to lead positive change." },
+  {
+    name: "Community organisations",
+    initials: "CO",
+    description: "Local service initiatives, outreach drives and awareness campaigns.",
+  },
+  {
+    name: "Learning partners",
+    initials: "LP",
+    description: "Skill-building sessions, expert talks and structured learning programmes.",
+  },
+  {
+    name: "Fellow Interact clubs",
+    initials: "IC",
+    description: "Joint projects, shared resources and exchange of good practice.",
+  },
+  {
+    name: "Youth organisations",
+    initials: "YO",
+    description: "Initiatives that empower young people to lead positive change.",
+  },
 ];
 
 // Add a reel or video by filling in `url` (and optionally `thumbnail`). The Media section stays
 // hidden until at least one entry has a URL. Use official embed URLs: Instagram `/embed`, and
 // `https://www.youtube-nocookie.com/embed/VIDEO_ID` for YouTube.
-export const media: { title: string; kind: "Reels" | "YouTube"; url: string; thumbnail: string }[] = [
-  { title: "Small actions. Real impact.", kind: "Reels", url: "", thumbnail: "" },
-  { title: "Together, we make it happen.", kind: "Reels", url: "", thumbnail: "" },
-  { title: "A glimpse of club life.", kind: "Reels", url: "", thumbnail: "" },
-  { title: "Our service stories", kind: "YouTube", url: "", thumbnail: "" },
-  { title: "Conversations that inspire", kind: "YouTube", url: "", thumbnail: "" },
-];
+export const media: { title: string; kind: "Reels" | "YouTube"; url: string; thumbnail: string }[] =
+  [
+    { title: "Small actions. Real impact.", kind: "Reels", url: "", thumbnail: "" },
+    { title: "Together, we make it happen.", kind: "Reels", url: "", thumbnail: "" },
+    { title: "A glimpse of club life.", kind: "Reels", url: "", thumbnail: "" },
+    { title: "Our service stories", kind: "YouTube", url: "", thumbnail: "" },
+    { title: "Conversations that inspire", kind: "YouTube", url: "", thumbnail: "" },
+  ];
 
 // Fill in `name` (and optionally `photo`) once the board is approved for publication. The Board
 // section stays hidden until at least one name is provided.
 export const board: { name: string; role: string; photo: string }[] = [
-  "President", "Vice President", "Secretary", "Treasurer", "Joint Secretary",
-  "Director of Club Service", "Director of Community Service", "Director of Vocational Service",
-  "Director of International Service", "Director of IT",
+  "President",
+  "Vice President",
+  "Secretary",
+  "Treasurer",
+  "Joint Secretary",
+  "Director of Club Service",
+  "Director of Community Service",
+  "Director of Vocational Service",
+  "Director of International Service",
+  "Director of IT",
 ].map((role) => ({ name: "", role, photo: "" }));
 
 export const socialLinks: Record<"instagram" | "youtube", string> = { instagram: "", youtube: "" };
@@ -101,28 +149,56 @@ export const socialLinks: Record<"instagram" | "youtube", string> = { instagram:
 // and nothing is sent anywhere.
 export const participation = { endpoint: "" };
 
-
 // Board ranks, top down. The public Board section groups people under these headings.
 export const boardTiers = [
   { key: "presidency", label: "Presidency", roles: ["President", "Vice President"] },
-  { key: "secretariat", label: "Secretaries and Treasurer", roles: ["Secretary", "Joint Secretary", "Treasurer"] },
+  {
+    key: "secretariat",
+    label: "Secretaries and Treasurer",
+    roles: ["Secretary", "Joint Secretary", "Treasurer"],
+  },
   { key: "directors", label: "Directors", roles: [] as string[] },
 ] as const;
 export function groupBoard<T extends { role: string }>(people: T[]) {
-  const tierOf = (role: string) => boardTiers.find((tier) => (tier.roles as readonly string[]).includes(role))?.key ?? "directors";
+  const tierOf = (role: string) =>
+    boardTiers.find((tier) => (tier.roles as readonly string[]).includes(role))?.key ?? "directors";
   return boardTiers
-    .map((tier) => ({ ...tier, people: people.filter((person) => tierOf(person.role) === tier.key) }))
+    .map((tier) => ({
+      ...tier,
+      people: people.filter((person) => tierOf(person.role) === tier.key),
+    }))
     .filter((tier) => tier.people.length > 0);
 }
 
 // Contact details for the Help section. Empty values stay hidden until you fill them in.
 export const contact = { email: "", phone: "", advisor: "" };
-export const hasContact = Object.values(contact).some(Boolean) || Object.values(socialLinks).some(Boolean);
+export const hasContact =
+  Object.values(contact).some(Boolean) || Object.values(socialLinks).some(Boolean);
 
 export const faqs = [
-  { question: "Who can register to participate?", answer: "Registration is for students of Prudence School, Dwarka. Every registration is reviewed and approved by the club admin before a place is confirmed." },
-  { question: "How do I get approved?", answer: "Send your registration with your name and grade. The admin checks it against the school list and confirms your place." },
-  { question: "What information does the club keep?", answer: "Only what the form asks for: your name, grade and the event you chose. Nothing is stored by this website until online registration is connected." },
-  { question: "Where do I find the member portal?", answer: "Use Member Login in the menu. The portal is coming soon and will hold announcements, duties and your attendance sheet." },
-  { question: "How can my organisation collaborate with the club?", answer: "Speak with a member of the board at Prudence School, or use the contact details on this page once they are published." },
+  {
+    question: "Who can register to participate?",
+    answer:
+      "Registration is for students of Prudence School, Dwarka. Every registration is reviewed and approved by the club admin before a place is confirmed.",
+  },
+  {
+    question: "How do I get approved?",
+    answer:
+      "Send your registration with your name and grade. The admin checks it against the school list and confirms your place.",
+  },
+  {
+    question: "What information does the club keep?",
+    answer:
+      "Only what the form asks for: your name, grade and the event you chose. Nothing is stored by this website until online registration is connected.",
+  },
+  {
+    question: "Where do I find the member portal?",
+    answer:
+      "Use Member Login in the menu. The portal is coming soon and will hold announcements, duties and your attendance sheet.",
+  },
+  {
+    question: "How can my organisation collaborate with the club?",
+    answer:
+      "Speak with a member of the board at Prudence School, or use the contact details on this page once they are published.",
+  },
 ];

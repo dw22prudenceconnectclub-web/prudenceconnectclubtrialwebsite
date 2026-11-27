@@ -7,9 +7,15 @@ describe("Club impact and event rules", () => {
   it("reports 324 total participations", () => expect(stats.participations).toBe(324));
   it("reports 34 issued certificates", () => expect(stats.certificates).toBe(34));
   it("keeps Quiz O Mania pending on 27 November", () => {
-    expect(events.find(event => event.title === "Quiz O Mania")).toMatchObject({ date: "2026-11-27", status: "pending" });
+    expect(events.find((event) => event.title === "Quiz O Mania")).toMatchObject({
+      date: "2026-11-27",
+      status: "pending",
+    });
   });
   it("returns only quizzes when filtering by Quiz", () => {
-    expect(filterEvents("Quiz").map(event => event.title)).toEqual(["Quiz O Mania", "CyberQuest"]);
+    expect(filterEvents("Quiz").map((event) => event.title)).toEqual([
+      "Quiz O Mania",
+      "CyberQuest",
+    ]);
   });
 });

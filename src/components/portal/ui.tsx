@@ -1,0 +1,171 @@
+import { Link, Navigate } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
+import { signOutUser } from "@/lib/portal-api";
+import {
+  canAccess,
+  homePath,
+  portalLabels,
+  portalPaths,
+  roleLabels,
+  type Portal,
+} from "@/lib/portal-types";
+import logo from "@/assets/prudence-connect-club-logo.jpeg";
+
+export function Centered({ children }: { children: ReactNode }) {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-md text-center">{children}</div>
+    </main>
+  );
+}
+
+export async function leave(refresh: () => Promise<void>) {
+  await signOutUser();
+  await refresh();
+}
+
+/** Access gate: signed in, approved by an admin, and allowed into this portal. The database enforces the same rules. */
+export function PortalGate({ portal, children }: { portal: Portal; children: ReactNode }) {
+  const { loading, configured, userId, profile, error, refresh } = useAuth();
+  if (!configured)
+    return (
+      <Centered>
+        <h1 className="font-display text-2xl text-foreground">Portal not connected</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env, then restart the dev
+          server.
+        </p>
+      </Centered>
+    );
+  if (loading)
+    return (
+      <Centered>
+        <p className="text-sm text-muted-foreground">Loading your portal…</p>
+      </Centered>
+    );
+  if (!userId) return <Navigate to="/login" />;
+  if (!profile)
+    return (
+      <Centered>
+        <h1 className="font-display text-2xl text-foreground">Profile not found</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {error || "Your account has no club profile yet. Please contact a director."}
+        </p>
+        <Button className="mt-5" variant="outline" onClick={() => void leave(refresh)}>
+          Sign out
+        </Button>
+      </Centered>
+    );
+  if (profile.status !== "approved") {
+    return (
+      <Centered>
+        <h1 className="font-display text-2xl text-foreground">
+          {profile.status === "pending" ? "Awaiting approval" : "Request declined"}
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {profile.status === "pending"
+            ? "An admin must approve your account before you can enter the portal."
+            : "An admin has declined this account. Please speak to a director."}
+        </p>
+        <Button className="mt-5" variant="outline" onClick={() => void leave(refresh)}>
+          Sign out
+        </Button>
+      </Centered>
+    );
+  }
+  if (!canAccess(profile.role, portal)) return <Navigate to={homePath(profile.role)} />;
+  return <>{children}</>;
+}
+
+export function PortalShell({
+  portal,
+  title,
+  children,
+}: {
+  portal: Portal;
+  title: string;
+  children: ReactNode;
+}) {
+  const { profile, refresh } = useAuth();
+  const reachable = (Object.keys(portalPaths) as Portal[]).filter(
+    (p) => profile && canAccess(profile.role, p),
+  );
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
+          <Link to="/" className="flex items-center gap-2">
+            <img
+              src={logo}
+              alt="Prudence Connect Club"
+              width="36"
+              height="36"
+              className="rounded-full"
+            />
+            <span className="font-display text-sm tracking-wide">Connect Club</span>
+          </Link>
+          <nav className="ml-2 flex gap-1">
+            {reachable.map((p) => (
+              <Link
+                key={p}
+                to={portalPaths[p]}
+                className={`rounded-md px-3 py-1.5 text-sm ${p === portal ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {portalLabels[p]}
+              </Link>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-3 text-right text-xs">
+            <div>
+              <div className="font-medium">{profile?.full_name}</div>
+              <div className="text-muted-foreground">
+                {profile ? profile.rank_title || roleLabels[profile.role] : ""}
+              </div>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => void leave(refresh)}>
+              <LogOut /> Sign out
+            </Button>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-8">
+        <h1 className="font-display text-3xl">{title}</h1>
+        <div className="mt-6 grid gap-5">{children}</div>
+      </main>
+    </div>
+  );
+}
+
+export function Panel({
+  title,
+  note,
+  children,
+}: {
+  title: string;
+  note?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="rounded-xl border border-border bg-card/60 p-5 backdrop-blur">
+      <h2 className="font-display text-lg">{title}</h2>
+      {note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+export function ErrorLine({ message }: { message: string }) {
+  return message ? (
+    <p role="alert" className="text-sm text-destructive">
+      {message}
+    </p>
+  ) : null;
+}
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="text-sm text-muted-foreground">{children}</p>;
+}
+export const fieldClass =
+  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";

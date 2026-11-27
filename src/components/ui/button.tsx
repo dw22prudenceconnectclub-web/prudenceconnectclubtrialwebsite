@@ -10,7 +10,8 @@ const buttonVariants = cva(
     variants: {
       variant: {
         gold: "bg-gold text-gold-foreground hover:bg-gold-hover shadow-sm",
-        heroOutline: "border border-hero-border text-hero-foreground bg-transparent hover:bg-hero-soft",
+        heroOutline:
+          "border border-hero-border text-hero-foreground bg-transparent hover:bg-hero-soft",
         nav: "text-hero-foreground hover:bg-hero-soft",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",

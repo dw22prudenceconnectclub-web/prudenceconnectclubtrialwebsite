@@ -11,6 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PortalIndexRouteImport } from './routes/portal.index'
+import { Route as PortalAdminRouteImport } from './routes/portal.admin'
+import { Route as PortalDirectorRouteImport } from './routes/portal.director'
+import { Route as PortalMemberRouteImport } from './routes/portal.member'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +26,86 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortalIndexRoute = PortalIndexRouteImport.update({
+  id: '/portal/',
+  path: '/portal/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalAdminRoute = PortalAdminRouteImport.update({
+  id: '/portal/admin',
+  path: '/portal/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalDirectorRoute = PortalDirectorRouteImport.update({
+  id: '/portal/director',
+  path: '/portal/director',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalMemberRoute = PortalMemberRouteImport.update({
+  id: '/portal/member',
+  path: '/portal/member',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/portal/admin': typeof PortalAdminRoute
+  '/portal/director': typeof PortalDirectorRoute
+  '/portal/member': typeof PortalMemberRoute
+  '/portal/': typeof PortalIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/portal/admin': typeof PortalAdminRoute
+  '/portal/director': typeof PortalDirectorRoute
+  '/portal/member': typeof PortalMemberRoute
+  '/portal': typeof PortalIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/portal/admin': typeof PortalAdminRoute
+  '/portal/director': typeof PortalDirectorRoute
+  '/portal/member': typeof PortalMemberRoute
+  '/portal/': typeof PortalIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/portal/admin'
+    | '/portal/director'
+    | '/portal/member'
+    | '/portal/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login'
-  id: '__root__' | '/' | '/login'
+  to:
+    | '/'
+    | '/login'
+    | '/portal/admin'
+    | '/portal/director'
+    | '/portal/member'
+    | '/portal'
+  id:
+    | '__root__'
+    | '/'
+    | '/login'
+    | '/portal/admin'
+    | '/portal/director'
+    | '/portal/member'
+    | '/portal/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
+  PortalAdminRoute: typeof PortalAdminRoute
+  PortalDirectorRoute: typeof PortalDirectorRoute
+  PortalMemberRoute: typeof PortalMemberRoute
+  PortalIndexRoute: typeof PortalIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +124,44 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portal/': {
+      id: '/portal/'
+      path: '/portal'
+      fullPath: '/portal/'
+      preLoaderRoute: typeof PortalIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/admin': {
+      id: '/portal/admin'
+      path: '/portal/admin'
+      fullPath: '/portal/admin'
+      preLoaderRoute: typeof PortalAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/director': {
+      id: '/portal/director'
+      path: '/portal/director'
+      fullPath: '/portal/director'
+      preLoaderRoute: typeof PortalDirectorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/member': {
+      id: '/portal/member'
+      path: '/portal/member'
+      fullPath: '/portal/member'
+      preLoaderRoute: typeof PortalMemberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
+  PortalAdminRoute: PortalAdminRoute,
+  PortalDirectorRoute: PortalDirectorRoute,
+  PortalMemberRoute: PortalMemberRoute,
+  PortalIndexRoute: PortalIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

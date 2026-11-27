@@ -19,34 +19,70 @@ export function Brand() {
   );
 }
 
-export function SiteHeader({ items, active, progress }: { items: NavItem[]; active: string; progress: number }) {
+export function SiteHeader({
+  items,
+  active,
+  progress,
+}: {
+  items: NavItem[];
+  active: string;
+  progress: number;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="navbar">
-      <div className="scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+      <div
+        className="scroll-progress"
+        style={{ transform: `scaleX(${progress})` }}
+        aria-hidden="true"
+      />
       <div className="site-container nav-inner">
         <Brand />
         <nav className="desktop-nav" aria-label="Main navigation">
           {items.map((item) => (
-            <a className="nav-link" href={`#${item.id}`} key={item.id} aria-current={active === item.id ? "true" : undefined}>
+            <a
+              className="nav-link"
+              href={`#${item.id}`}
+              key={item.id}
+              aria-current={active === item.id ? "true" : undefined}
+            >
               {item.label}
             </a>
           ))}
           <Button variant="gold" asChild className="nav-cta">
-            <Link to="/login">Member Login <ArrowRight /></Link>
+            <Link to="/login">
+              Member Login <ArrowRight />
+            </Link>
           </Button>
         </nav>
-        <Button variant="nav" size="icon" className="mobile-menu-button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(!menuOpen)}>
+        <Button
+          variant="nav"
+          size="icon"
+          className="mobile-menu-button"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
           {menuOpen ? <X /> : <Menu />}
         </Button>
       </div>
       {menuOpen && (
         <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
           {items.map((item) => (
-            <a className="mobile-link" href={`#${item.id}`} key={item.id} onClick={() => setMenuOpen(false)}>{item.label}</a>
+            <a
+              className="mobile-link"
+              href={`#${item.id}`}
+              key={item.id}
+              onClick={() => setMenuOpen(false)}
+            >
+              {item.label}
+            </a>
           ))}
           <Button variant="gold" asChild>
-            <Link to="/login">Member Login <ArrowRight /></Link>
+            <Link to="/login">
+              Member Login <ArrowRight />
+            </Link>
           </Button>
         </nav>
       )}
@@ -66,20 +102,40 @@ export function SiteFooter({ items }: { items: NavItem[] }) {
         <div className="footer-top">
           <div className="footer-about">
             <Brand />
-            <p>The student-led Interact Club of Prudence School, Dwarka, sponsored by the Rotary Club of Delhi Vasant Valley.</p>
+            <p>
+              The student-led Interact Club of Prudence School, Dwarka, sponsored by the Rotary Club
+              of Delhi Vasant Valley.
+            </p>
           </div>
           <nav className="footer-links" aria-label="Footer navigation">
             <h2>Explore</h2>
-            {items.map((item) => <a href={`#${item.id}`} key={item.id}>{item.label}</a>)}
+            {items.map((item) => (
+              <a href={`#${item.id}`} key={item.id}>
+                {item.label}
+              </a>
+            ))}
           </nav>
           <div className="footer-contact">
             <h2>Find us</h2>
-            <p>Prudence School<br />Dwarka Sector 22<br />New Delhi</p>
+            <p>
+              Prudence School
+              <br />
+              Dwarka Sector 22
+              <br />
+              New Delhi
+            </p>
             {linked.length > 0 && (
               <div className="footer-socials">
                 {linked.map((s) => (
                   <Button key={s.key} asChild variant="nav" size="icon">
-                    <a href={socialLinks[s.key]} aria-label={s.label} target="_blank" rel="noopener noreferrer"><s.icon /></a>
+                    <a
+                      href={socialLinks[s.key]}
+                      aria-label={s.label}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <s.icon />
+                    </a>
                   </Button>
                 ))}
               </div>

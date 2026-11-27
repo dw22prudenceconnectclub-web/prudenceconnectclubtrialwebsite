@@ -2,12 +2,23 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUp } from "lucide-react";
 import { SiteFooter, SiteHeader, type NavItem } from "@/components/site/chrome";
-import { About, Board, Collaborate, Events, Hero, Media, Stats, hasBoard, hasMedia } from "@/components/site/sections";
+import {
+  About,
+  Board,
+  Collaborate,
+  Events,
+  Hero,
+  Media,
+  Stats,
+  hasBoard,
+  hasMedia,
+} from "@/components/site/sections";
 import { Participate } from "@/components/site/participate";
 import { useActiveSection, useScrollProgress, useToday } from "@/hooks/use-site-effects";
 
 const title = "Prudence Connect Club — Service Above Self";
-const description = "The student-led Interact Club of Prudence School, Dwarka. Explore our events, learn about our Avenues of Service and register to participate.";
+const description =
+  "The student-led Interact Club of Prudence School, Dwarka. Explore our events, learn about our Avenues of Service and register to participate.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -40,7 +51,9 @@ function Index() {
   const [selectedEvent, setSelectedEvent] = useState("");
   return (
     <>
-      <a href="#main" className="skip-link">Skip to content</a>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <SiteHeader items={navItems} active={active} progress={progress} />
       <main id="main">
         <Hero today={today} onSelectEvent={setSelectedEvent} />
@@ -54,7 +67,12 @@ function Index() {
       </main>
       <SiteFooter items={navItems} />
       {pastHero && (
-        <button type="button" className="to-top" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+        <button
+          type="button"
+          className="to-top"
+          aria-label="Back to top"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
           <ArrowUp />
         </button>
       )}

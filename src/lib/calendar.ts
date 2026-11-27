@@ -1,8 +1,13 @@
 import type { ClubEvent } from "@/data/club";
 
 const compact = (date: string) => date.replaceAll("-", "");
-const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const note = "Prudence Connect Club (Interact Club of Prudence School). Please confirm the time and venue with the club.";
+const slug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+const note =
+  "Prudence Connect Club (Interact Club of Prudence School). Please confirm the time and venue with the club.";
 
 /** The day after a YYYY-MM-DD date. All-day calendar events end on the following day. */
 export function nextDay(date: string) {
@@ -12,7 +17,11 @@ export function nextDay(date: string) {
 }
 
 function escapeText(value: string) {
-  return value.replaceAll("\\", "\\\\").replaceAll(";", "\\;").replaceAll(",", "\\,").replaceAll("\n", "\\n");
+  return value
+    .replaceAll("\\", "\\\\")
+    .replaceAll(";", "\\;")
+    .replaceAll(",", "\\,")
+    .replaceAll("\n", "\\n");
 }
 
 // RFC 5545 asks for lines of at most 75 octets; continuation lines start with one space.
@@ -29,7 +38,10 @@ function fold(line: string) {
 
 /** An iCalendar (.ics) file of all-day events, importable by Google, Apple and Outlook calendars. */
 export function buildIcs(list: ClubEvent[], stamp = new Date()) {
-  const dtstamp = stamp.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const dtstamp = stamp
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
