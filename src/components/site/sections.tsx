@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowDown, ArrowRight, BriefcaseBusiness, Check, Cog, Globe2, HeartHandshake, Instagram, Play, UserRound, Users, Youtube, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowRight, BriefcaseBusiness, CalendarPlus, Check, Cog, Globe2, HeartHandshake, Instagram, Play, UserRound, Users, Youtube, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ClubGear } from "@/components/club-gear";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { nextEvent } from "@/data/portal";
+import { AddAllUpcoming, AskEvents } from "@/components/site/ask-events";
+import { downloadIcs, eventSlug, googleCalendarUrl } from "@/lib/calendar";
 import { avenues, board, categories, collabs, contact, events, faqs, filterEvents, formatEventDate, groupBoard, hasContact, media, socialLinks, stats, statItems, type Category } from "@/data/club";
 
 const avenueIcons: Record<string, LucideIcon> = { club: Users, community: HeartHandshake, vocational: BriefcaseBusiness, international: Globe2 };
@@ -167,6 +169,7 @@ export function Events({ onSelectEvent }: { onSelectEvent: (title: string) => vo
             {statusFilters.map((f) => (
               <button key={f.id} type="button" className="chip" aria-pressed={status === f.id} onClick={() => setStatus(f.id)}>{f.label}</button>
             ))}
+            <AddAllUpcoming />
           </div>
         </div>
         <div className="event-list" aria-live="polite">
@@ -181,14 +184,22 @@ export function Events({ onSelectEvent }: { onSelectEvent: (title: string) => vo
                 </time>
                 <div className="event-body"><span className="event-category">{event.category}</span><h3>{event.title}</h3></div>
                 <div className="event-action">
-                  {upcoming
-                    ? <Button variant="gold" size="sm" asChild><a href="#participate" onClick={() => onSelectEvent(event.title)}>Participate <ArrowRight /></a></Button>
-                    : <span className="event-status"><Check /> Completed</span>}
+                  {upcoming ? (
+                    <>
+                      <Button variant="gold" size="sm" asChild><a href="#participate" onClick={() => onSelectEvent(event.title)}>Participate <ArrowRight /></a></Button>
+                      <div className="calendar-links" aria-label={`Add ${event.title} to your calendar`}>
+                        <CalendarPlus aria-hidden="true" />
+                        <a href={googleCalendarUrl(event)} target="_blank" rel="noopener noreferrer">Google</a>
+                        <button type="button" onClick={() => downloadIcs(`${eventSlug(event.title)}.ics`, [event])}>Apple / Outlook</button>
+                      </div>
+                    </>
+                  ) : <span className="event-status"><Check /> Completed</span>}
                 </div>
               </article>
             );
           })}
         </div>
+        <AskEvents />
       </div>
     </section>
   );

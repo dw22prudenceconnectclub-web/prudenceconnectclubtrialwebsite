@@ -255,3 +255,38 @@ footer h2 { font:700 12px var(--font-sans); letter-spacing:2px; text-transform:u
 }
 @media (min-width:1500px) { .hero { padding-block:130px 190px; } }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+/* Calendar export */
+.event-action { display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
+.calendar-links { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted-foreground); }
+.calendar-links svg { width:15px; height:15px; color:var(--gold); }
+.calendar-links a, .calendar-links button { font:600 12px var(--font-sans); color:var(--primary); background:none; border:0; padding:2px 0; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.calendar-links a:hover, .calendar-links button:hover { color:var(--gold-hover); }
+.calendar-all { height:40px; border-radius:999px; font-weight:600; }
+
+/* Events assistant: a dark panel with glass surfaces (partial glassmorphism) */
+.ask-panel { margin-top:56px; display:grid; grid-template-columns:.9fr 1.1fr; gap:48px; align-items:start; padding:44px; border-radius:20px; color:var(--hero-foreground); background:radial-gradient(520px 320px at 90% 0%, color-mix(in oklch, var(--gold) 26%, transparent), transparent 65%), radial-gradient(480px 360px at 0% 100%, oklch(.4 .1 258 / .8), transparent 65%), var(--hero); box-shadow:var(--shadow-lift); }
+.ask-badge { display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:var(--gold); border:1px solid var(--hero-border); background:var(--hero-soft); backdrop-filter:blur(10px); border-radius:999px; padding:6px 14px; }
+.ask-badge svg { width:14px; height:14px; }
+.ask-intro h3 { font-size:30px; font-weight:500; line-height:1.25; margin:18px 0 12px; }
+.ask-intro p { font-size:15px; line-height:1.8; color:var(--hero-muted); margin:0; }
+.ask-body { display:grid; gap:16px; border:1px solid var(--hero-border); background:var(--hero-soft); backdrop-filter:blur(18px); border-radius:16px; padding:24px; }
+.ask-suggestions { display:flex; flex-wrap:wrap; gap:8px; }
+.ask-chip { font:500 13px var(--font-sans); color:var(--hero-foreground); background:oklch(.3 .07 257 / .55); border:1px solid var(--hero-border); border-radius:999px; padding:8px 14px; cursor:pointer; transition:border-color .2s, color .2s; }
+.ask-chip:hover { border-color:var(--gold); color:var(--gold); }
+.ask-form { display:flex; gap:10px; }
+.ask-input { flex:1; min-width:0; height:46px; padding-inline:16px; font:400 15px var(--font-sans); color:var(--hero-foreground); background:oklch(.25 .07 257 / .6); border:1px solid var(--hero-border); border-radius:8px; }
+.ask-input::placeholder { color:var(--hero-muted); opacity:.7; }
+.ask-input:focus-visible, .ask-chip:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+.ask-form [data-slot], .ask-form button { height:46px; }
+.ask-answer { min-height:24px; font-size:15px; line-height:1.75; }
+.ask-answer p { margin:0; }
+.ask-question { font-size:13px; color:var(--hero-muted); margin-bottom:8px !important; }
+.ask-text { color:var(--hero-foreground); white-space:pre-wrap; }
+.ask-status { color:var(--hero-muted); }
+.ask-error { color:oklch(.85 .1 30); }
+
+/* Impact card overlaps the hero, so it carries a frosted-glass surface */
+.stats-card { background:color-mix(in oklch, var(--card) 80%, transparent); backdrop-filter:blur(20px) saturate(1.3); }
+@media (max-width:1000px) { .ask-panel { grid-template-columns:1fr; gap:28px; padding:32px; } }
+@media (max-width:767px) { .ask-panel { padding:24px 18px; margin-top:40px; } .ask-form { flex-direction:column; } .event-action { align-items:flex-start; grid-column:1 / -1; } }
