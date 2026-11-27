@@ -34,3 +34,5 @@ use the editor.
 - Keep editable club content in the browser-safe `src/data/club.ts` module; separate data makes future integrations possible without coupling tests to page rendering.
 - Membership forms are frontend-only previews with no persistence or network submission until an actual membership workflow is requested; this prevents collecting student data unintentionally.
 - Define visual roles in `src/styles.css` and use shared Button variants; this keeps navy sections and device-preference dark mode consistent.
+- Keep the member portal presentation separate from session and persistence logic; props provide private data and mutation callbacks so access is enforced outside the view.
+- Derive portal event history and next-event notices from shared club events; this prevents public and member event lists from diverging.
