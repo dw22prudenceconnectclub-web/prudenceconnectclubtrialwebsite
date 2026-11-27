@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application conventions
+- Use TanStack file routes for pages and hash anchors for the explicitly requested single-page sections; this preserves the supported router while keeping the club site one continuous page.
+- Keep editable club content in the browser-safe `src/data/club.ts` module; separate data makes future integrations possible without coupling tests to page rendering.
+- Membership forms are frontend-only previews with no persistence or network submission until an actual membership workflow is requested; this prevents collecting student data unintentionally.
+- Define visual roles in `src/styles.css` and use shared Button variants; this keeps navy sections and device-preference dark mode consistent.
