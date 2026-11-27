@@ -5,7 +5,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { completedEvents, nextEvent, attendanceCsv } from "@/data/portal";
-import logo from "@/assets/logo.jpeg.asset.json";
+import logo from "@/assets/prudence-connect-club-logo.jpeg";
 
 export interface PortalAttendance { event_title: string; created_at: string }
 export interface PortalHelpRequest { id: string; subject: string; message: string; status: string; reply: string | null; created_at: string }
@@ -47,7 +47,7 @@ export function MemberPortal(props: MemberPortalProps) {
   }
   const alert = <div className="portal-alert"><Bell aria-hidden="true" /><div><span className="eyebrow">Next event</span><h3>{upcoming?.title ?? "New events coming soon"}</h3><p>{upcoming ? `${dateLabel(upcoming.date)} · ${upcoming.category} · Pending` : "No upcoming event has been announced."}</p></div></div>;
   return <div className="portal-shell">
-    <aside className="portal-sidebar"><Link to="/" className="brand"><img src={logo.url} alt="Prudence Connect Club logo" /><div><div className="brand-name">Prudence Connect Club</div><div className="brand-sub">Member portal · RID 3011</div></div></Link><nav aria-label="Member portal">{sections.map(item => <Button key={item.label} variant="nav" aria-current={section === item.label ? "page" : undefined} onClick={() => setSection(item.label)}><item.icon />{item.label}</Button>)}</nav><div className="portal-account"><span>{props.email}</span><Button variant="heroOutline" disabled={props.busy} onClick={() => void props.onSignOut()}><LogOut /> Sign out</Button></div></aside>
+    <aside className="portal-sidebar"><Link to="/" className="brand"><img src={logo} alt="Prudence Connect Club logo" /><div><div className="brand-name">Prudence Connect Club</div><div className="brand-sub">Member portal · RID 3011</div></div></Link><nav aria-label="Member portal">{sections.map(item => <Button key={item.label} variant="nav" aria-current={section === item.label ? "page" : undefined} onClick={() => setSection(item.label)}><item.icon />{item.label}</Button>)}</nav><div className="portal-account"><span>{props.email}</span><Button variant="heroOutline" disabled={props.busy} onClick={() => void props.onSignOut()}><LogOut /> Sign out</Button></div></aside>
     <main className="portal-main"><header className="portal-heading"><div><div className="eyebrow">Service above self</div><h1>{section === "Overview" ? "Your members’ corner." : section === "Attendance" ? "My attendance sheet" : section === "Help box" ? "Help box" : "Our events"}</h1></div><span className="portal-member-badge">Member portal</span></header>
       {props.error && <p className="portal-error" role="alert">{props.error}</p>}
       {section === "Overview" && <>{alert}<div className="portal-stats"><div><strong>{history.length}</strong><span>Events in the archive</span></div><div><strong>{props.attendance.length}</strong><span>My recorded participations</span></div><div><strong>{props.helpRequests.filter(request => request.status === "open").length}</strong><span>Open help requests</span></div></div><div className="portal-section-title"><h2>Recent events</h2><Button variant="ghost" onClick={() => setSection("Events")}>All events <CalendarDays /></Button></div><div className="portal-events">{history.slice(0, 4).map(event => <article key={event.title}><time dateTime={event.date}>{dateLabel(event.date)}</time><h3>{event.title}</h3><p>{event.category}</p><span><Check size={14} /> Completed</span></article>)}</div></>}
