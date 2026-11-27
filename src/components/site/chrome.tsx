@@ -43,7 +43,7 @@ export function SiteHeader({ items, active, progress }: { items: NavItem[]; acti
       {menuOpen && (
         <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
           {items.map((item) => (
-            <a href={`#${item.id}`} key={item.id} onClick={() => setMenuOpen(false)}>{item.label}</a>
+            <a className="mobile-link" href={`#${item.id}`} key={item.id} onClick={() => setMenuOpen(false)}>{item.label}</a>
           ))}
           <Button variant="gold" asChild>
             <Link to="/login">Member Login <ArrowRight /></Link>

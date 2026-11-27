@@ -20,7 +20,7 @@
 .nav-cta { height:40px; font-size:13px; padding-inline:18px; }
 .mobile-menu-button { display:none; }
 .mobile-nav { border-top:1px solid var(--hero-border); padding:12px 24px 22px; display:grid; gap:4px; }
-.mobile-nav a:not([data-slot]) { padding:12px 8px; color:var(--hero-foreground); font-size:16px; }
+.mobile-nav .mobile-link { padding:12px 8px; color:var(--hero-foreground); font-size:16px; }
 
 /* Hero */
 .hero { position:relative; overflow:hidden; color:var(--hero-foreground); padding-block:104px 168px; background:radial-gradient(900px 520px at 88% 12%, color-mix(in oklch, var(--gold) 20%, transparent), transparent 62%), radial-gradient(760px 520px at 0% 100%, oklch(.37 .09 258 / .85), transparent 62%), var(--hero); }
