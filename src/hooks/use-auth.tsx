@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { backendConfigured, supabase } from "@/lib/supabase";
+import { backendConfigured } from "@/lib/supabase";
+import { getAuthSnapshot, isDemoMode, subscribeAuth } from "@/lib/portal-api";
 import type { Profile } from "@/lib/portal-types";
 
 type AuthState = {
@@ -18,63 +19,60 @@ type AuthState = {
   profile: Profile | null;
   error: string;
 };
-type AuthValue = AuthState & { configured: boolean; refresh: () => Promise<void> };
+type AuthValue = AuthState & { configured: boolean; demo: boolean; refresh: () => Promise<void> };
 
 const empty: AuthState = { loading: true, userId: null, email: null, profile: null, error: "" };
 const AuthContext = createContext<AuthValue>({
   ...empty,
   loading: false,
   configured: false,
+  demo: false,
   refresh: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>(
-    backendConfigured ? empty : { ...empty, loading: false },
-  );
+  // Start as loading on both server and client so hydration matches; the effect resolves it.
+  const [state, setState] = useState<AuthState>(empty);
   const active = useRef(true);
+  const demo = isDemoMode();
 
   const refresh = useCallback(async () => {
-    if (!supabase) return;
-    const { data } = await supabase.auth.getSession();
-    const user = data.session?.user ?? null;
-    if (!user) {
+    try {
+      const snapshot = await getAuthSnapshot();
       if (active.current)
-        setState({ loading: false, userId: null, email: null, profile: null, error: "" });
-      return;
+        setState({ loading: false, ...snapshot, error: "" });
+    } catch (e) {
+      if (active.current)
+        setState({
+          loading: false,
+          userId: null,
+          email: null,
+          profile: null,
+          error: e instanceof Error ? e.message : "Could not load your session.",
+        });
     }
-    const { data: profile, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .maybeSingle();
-    if (active.current)
-      setState({
-        loading: false,
-        userId: user.id,
-        email: user.email ?? null,
-        profile: (profile as Profile | null) ?? null,
-        error: error?.message ?? "",
-      });
   }, []);
 
   useEffect(() => {
     active.current = true;
-    if (!supabase) return;
+    if (!backendConfigured && !demo) {
+      setState({ ...empty, loading: false });
+      return () => {
+        active.current = false;
+      };
+    }
     void refresh();
     // Defer the reload: calling the client from inside this callback can deadlock it.
-    const { data } = supabase.auth.onAuthStateChange(() => {
-      setTimeout(() => void refresh(), 0);
-    });
+    const unsubscribe = subscribeAuth(() => setTimeout(() => void refresh(), 0));
     return () => {
       active.current = false;
-      data.subscription.unsubscribe();
+      unsubscribe();
     };
-  }, [refresh]);
+  }, [demo, refresh]);
 
   const value = useMemo<AuthValue>(
-    () => ({ ...state, configured: backendConfigured, refresh }),
-    [state, refresh],
+    () => ({ ...state, configured: backendConfigured || demo, demo, refresh }),
+    [state, demo, refresh],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

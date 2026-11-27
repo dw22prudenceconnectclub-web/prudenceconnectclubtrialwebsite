@@ -1,81 +1,53 @@
-import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUp } from "lucide-react";
-import { SiteFooter, SiteHeader, type NavItem } from "@/components/site/chrome";
-import {
-  About,
-  Board,
-  Collaborate,
-  Events,
-  Hero,
-  Media,
-  Stats,
-  hasBoard,
-  hasMedia,
-} from "@/components/site/sections";
-import { Participate } from "@/components/site/participate";
-import { useActiveSection, useScrollProgress, useToday } from "@/hooks/use-site-effects";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { SiteLayout } from "@/components/site/chrome";
+import { siteHead } from "@/components/site/page";
+import { Hero, Stats } from "@/components/site/sections";
+import { useToday } from "@/hooks/use-site-effects";
 
-const title = "Prudence Connect Club — Service Above Self";
+const title = "Service Above Self";
 const description =
   "The student-led Interact Club of Prudence School, Dwarka. Explore our events, learn about our Avenues of Service and register to participate.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => siteHead(title, description),
   component: Index,
 });
 
-const navItems: NavItem[] = [
-  { id: "about", label: "About" },
-  { id: "events", label: "Events" },
-  { id: "collaborate", label: "Collaborate" },
-  ...(hasMedia ? [{ id: "media", label: "Media" }] : []),
-  ...(hasBoard ? [{ id: "board", label: "Board" }] : []),
-  { id: "participate", label: "Participate" },
-];
-const navIds = navItems.map((item) => item.id);
+const links = [
+  { to: "/about", title: "About the club", text: "Our Avenues of Service and Rotary partnership." },
+  { to: "/events", title: "Events", text: "Projects, workshops, webinars and competitions." },
+  { to: "/collabs", title: "Collaborate", text: "The partners we welcome and how to reach us." },
+  { to: "/join", title: "Participate", text: "Register your interest in an upcoming event." },
+  { to: "/help", title: "Help", text: "Answers to common questions and contact details." },
+] as const;
 
 function Index() {
   const today = useToday();
-  const { progress, pastHero } = useScrollProgress();
-  const active = useActiveSection(navIds);
-  const [selectedEvent, setSelectedEvent] = useState("");
   return (
-    <>
-      <a href="#main" className="skip-link">
-        Skip to content
-      </a>
-      <SiteHeader items={navItems} active={active} progress={progress} />
-      <main id="main">
-        <Hero today={today} onSelectEvent={setSelectedEvent} />
-        <Stats />
-        <About />
-        <Events onSelectEvent={setSelectedEvent} />
-        <Collaborate />
-        <Media />
-        <Board />
-        <Participate selected={selectedEvent} onSelectEvent={setSelectedEvent} />
-      </main>
-      <SiteFooter items={navItems} />
-      {pastHero && (
-        <button
-          type="button"
-          className="to-top"
-          aria-label="Back to top"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        >
-          <ArrowUp />
-        </button>
-      )}
-    </>
+    <SiteLayout>
+      <Hero today={today} />
+      <Stats />
+      <section className="section" aria-labelledby="explore-heading">
+        <div className="site-container">
+          <div className="section-heading reveal">
+            <div>
+              <div className="eyebrow">Explore</div>
+              <h2 id="explore-heading">Find your way around.</h2>
+            </div>
+            <p className="section-intro">
+              Each part of the club has its own page, so you can get straight to what you need.
+            </p>
+          </div>
+          <div className="home-links">
+            {links.map((link) => (
+              <Link className="home-link" to={link.to} key={link.to}>
+                <h2>{link.title}</h2>
+                <p>{link.text}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    </SiteLayout>
   );
 }

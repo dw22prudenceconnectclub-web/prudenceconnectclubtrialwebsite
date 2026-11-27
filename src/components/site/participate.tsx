@@ -11,11 +11,13 @@ type Status = "idle" | "sending" | "sent" | "preview" | "error";
 export function Participate({
   selected,
   onSelectEvent,
+  today = "",
 }: {
   selected: string;
   onSelectEvent: (title: string) => void;
+  today?: string;
 }) {
-  const open = upcomingEvents();
+  const open = upcomingEvents(today);
   const [status, setStatus] = useState<Status>("idle");
   const chosen = open.some((e) => e.title === selected) ? selected : (open[0]?.title ?? "");
 

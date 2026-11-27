@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import { signOutUser } from "@/lib/portal-api";
+import { isDemoMode, resetDemoData, signOutUser } from "@/lib/portal-api";
 import {
   canAccess,
   homePath,
@@ -36,7 +36,8 @@ export function PortalGate({ portal, children }: { portal: Portal; children: Rea
         <h1 className="font-display text-2xl text-foreground">Portal not connected</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env, then restart the dev
-          server.
+          server. In development you can also open the site with <code>?demo=1</code> to use sample
+          data.
         </p>
       </Centered>
     );
@@ -90,11 +91,29 @@ export function PortalShell({
   children: ReactNode;
 }) {
   const { profile, refresh } = useAuth();
+  const demo = isDemoMode();
   const reachable = (Object.keys(portalPaths) as Portal[]).filter(
     (p) => profile && canAccess(profile.role, p),
   );
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {demo && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-center gap-3 bg-primary px-4 py-2 text-center text-xs text-primary-foreground"
+        >
+          <span>Development demo — sample data only, not real club records.</span>
+          <button
+            type="button"
+            className="underline underline-offset-2"
+            onClick={() => {
+              void resetDemoData().then(() => window.location.reload());
+            }}
+          >
+            Reset demo data
+          </button>
+        </div>
+      )}
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2">

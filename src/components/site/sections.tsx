@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowRight,
@@ -28,10 +29,12 @@ import {
   collabs,
   contact,
   events,
+  eventStatus,
   faqs,
   filterEvents,
   formatEventDate,
   groupBoard,
+  groupPublicBoard,
   hasContact,
   media,
   socialLinks,
@@ -47,13 +50,7 @@ const avenueIcons: Record<string, LucideIcon> = {
   international: Globe2,
 };
 
-export function Hero({
-  today,
-  onSelectEvent,
-}: {
-  today: string | null;
-  onSelectEvent: (title: string) => void;
-}) {
+export function Hero({ today }: { today: string | null }) {
   const next = today ? nextEvent(today) : null;
   return (
     <section id="top" className="hero" aria-labelledby="hero-heading">
@@ -73,14 +70,14 @@ export function Hero({
           </p>
           <div className="hero-actions">
             <Button variant="gold" asChild className="hero-button">
-              <a href="#events">
+              <Link to="/events">
                 Explore Events <ArrowRight />
-              </a>
+              </Link>
             </Button>
             <Button variant="heroOutline" asChild className="hero-button">
-              <a href="#participate">
+              <Link to="/join">
                 Participate in Events <Users />
-              </a>
+              </Link>
             </Button>
           </div>
         </div>
@@ -108,9 +105,9 @@ export function Hero({
                 {formatEventDate(next.date, { day: "numeric", month: "long", year: "numeric" })}
               </p>
               <Button variant="gold" asChild>
-                <a href="#participate" onClick={() => onSelectEvent(next.title)}>
+                <Link to="/join" search={{ event: next.title }}>
                   Register to participate <ArrowRight />
-                </a>
+                </Link>
               </Button>
             </div>
           )}
@@ -269,10 +266,10 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
   { id: "completed", label: "Completed" },
 ];
 
-export function Events({ onSelectEvent }: { onSelectEvent: (title: string) => void }) {
+export function Events({ today = "" }: { today?: string }) {
   const [category, setCategory] = useState<Category>("All events");
   const [status, setStatus] = useState<StatusFilter>("all");
-  const visible = filterEvents(category).filter(
+  const visible = filterEvents(category, today).filter(
     (e) =>
       status === "all" ||
       (status === "upcoming" ? e.status === "pending" : e.status === "completed"),
@@ -319,7 +316,7 @@ export function Events({ onSelectEvent }: { onSelectEvent: (title: string) => vo
                 {f.label}
               </button>
             ))}
-            <AddAllUpcoming />
+            <AddAllUpcoming today={today} />
           </div>
         </div>
         <div className="event-list" aria-live="polite">
@@ -356,9 +353,9 @@ export function Events({ onSelectEvent }: { onSelectEvent: (title: string) => vo
                   {upcoming ? (
                     <>
                       <Button variant="gold" size="sm" asChild>
-                        <a href="#participate" onClick={() => onSelectEvent(event.title)}>
+                        <Link to="/join" search={{ event: event.title }}>
                           Participate <ArrowRight />
-                        </a>
+                        </Link>
                       </Button>
                       <div
                         className="calendar-links"
@@ -524,8 +521,37 @@ export function Media() {
 
 export const hasBoard = board.some((person) => person.name);
 
+function BoardTiers({ people }: { people: { name: string; role: string; photo?: string }[] }) {
+  return (
+    <div className="board-tiers">
+      {groupBoard(people).map((tier) => (
+        <section className="board-tier" key={tier.key} aria-labelledby={`board-tier-${tier.key}`}>
+          <h3 id={`board-tier-${tier.key}`}>{tier.label}</h3>
+          <div className="board-grid">
+            {tier.people.map((person) => (
+              <article className="board-person" key={`${person.role}-${person.name}`}>
+                <div className="board-photo">
+                  {person.photo ? (
+                    <img src={person.photo} alt={person.name} loading="lazy" />
+                  ) : (
+                    <UserRound aria-hidden="true" />
+                  )}
+                </div>
+                <h4>{person.name}</h4>
+                <p>{person.role}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 export function Board() {
-  const people = board.filter((person) => person.name);
+  const people = board
+    .filter((person) => person.name)
+    .map((person) => ({ name: person.name, role: person.role, photo: person.photo }));
   if (!people.length) return null;
   return (
     <section id="board" className="section">
@@ -539,19 +565,43 @@ export function Board() {
             The student team responsible for the club’s direction and programmes.
           </p>
         </div>
-        <div className="board-grid">
-          {people.map((person) => (
-            <article className="board-person" key={person.role}>
-              <div className="board-photo">
-                {person.photo ? (
-                  <img src={person.photo} alt={person.name} loading="lazy" />
-                ) : (
-                  <UserRound aria-hidden="true" />
-                )}
+        <BoardTiers people={people} />
+      </div>
+    </section>
+  );
+}
+
+/** Live board from `public_board` (name + rank only). No grade, email or photo is exposed. */
+export function PublicBoardView({ people }: { people: { full_name: string; rank_title: string }[] }) {
+  if (!people.length) return null;
+  return (
+    <section id="board" className="section">
+      <div className="site-container">
+        <div className="section-heading reveal">
+          <div>
+            <div className="eyebrow">Leadership</div>
+            <h2>Meet the Board.</h2>
+          </div>
+          <p className="section-intro">
+            Published by an administrator. Only names and ranks are shown.
+          </p>
+        </div>
+        <div className="board-tiers">
+          {groupPublicBoard(people).map((tier) => (
+            <section className="board-tier" key={tier.key} aria-labelledby={`board-tier-${tier.key}`}>
+              <h3 id={`board-tier-${tier.key}`}>{tier.label}</h3>
+              <div className="board-grid">
+                {tier.people.map((person) => (
+                  <article className="board-person" key={`${person.rank_title}-${person.full_name}`}>
+                    <div className="board-photo">
+                      <UserRound aria-hidden="true" />
+                    </div>
+                    <h4>{person.full_name}</h4>
+                    <p>{person.rank_title}</p>
+                  </article>
+                ))}
               </div>
-              <h3>{person.name}</h3>
-              <p>{person.role}</p>
-            </article>
+            </section>
           ))}
         </div>
       </div>

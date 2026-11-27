@@ -26,13 +26,22 @@ export const Route = createFileRoute("/login")({
 });
 
 function Login() {
-  const { configured, profile, userId, refresh } = useAuth();
+  const { configured, demo, profile, userId, refresh } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [notice, setNotice] = useState("");
   const { busy, error, run } = useAction();
 
   if (userId && profile) return <Navigate to={homePath(profile.role)} />;
+
+  const enterDemo = (email: string) => {
+    void run(async () => {
+      await signIn(email, "demo1234");
+      await refresh();
+      await navigate({ to: "/portal" });
+      setNotice("");
+    });
+  };
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -86,6 +95,32 @@ function Login() {
           </p>
         )}
         {notice && <p className="mt-4 rounded-md border border-border p-3 text-sm">{notice}</p>}
+        {demo && (
+          <div className="mt-4 rounded-md border border-border p-3 text-sm">
+            <p className="font-medium">Development demo accounts</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Sample data only. Pick a role to see the matching portal.
+            </p>
+            <div className="mt-3 grid gap-2">
+              {[
+                ["admin@demo.local", "President / Admin"],
+                ["director@demo.local", "Director"],
+                ["member@demo.local", "Member"],
+                ["pending@demo.local", "Awaiting approval"],
+              ] as const).map(([email, label]) => (
+                <Button
+                  key={email}
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => enterDemo(email)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
         <form onSubmit={submit} className="mt-5 grid gap-3">
           {mode === "up" && (
             <>

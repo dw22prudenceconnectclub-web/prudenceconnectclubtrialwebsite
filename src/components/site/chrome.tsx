@@ -1,11 +1,31 @@
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation } from "@tanstack/react-router";
 import { ArrowRight, Instagram, Menu, X, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
-import { socialLinks } from "@/data/club";
+import { board, media, socialLinks } from "@/data/club";
+import { useScrollProgress } from "@/hooks/use-site-effects";
 
-export type NavItem = { id: string; label: string };
+export type SitePath =
+  | "/about"
+  | "/events"
+  | "/collabs"
+  | "/media"
+  | "/board"
+  | "/join"
+  | "/help";
+export type NavItem = { to: SitePath; label: string };
+
+/** Sections with no approved content stay out of the navigation until data is added. */
+export const publicNavItems: NavItem[] = [
+  { to: "/about", label: "About" },
+  { to: "/events", label: "Events" },
+  { to: "/collabs", label: "Collaborate" },
+  ...(media.some((item) => item.url) ? [{ to: "/media" as const, label: "Media" }] : []),
+  ...(board.some((person) => person.name) ? [{ to: "/board" as const, label: "Board" }] : []),
+  { to: "/join", label: "Participate" },
+  { to: "/help", label: "Help" },
+];
 
 export function Brand() {
   return (
@@ -19,16 +39,22 @@ export function Brand() {
   );
 }
 
-export function SiteHeader({
-  items,
-  active,
-  progress,
-}: {
-  items: NavItem[];
-  active: string;
-  progress: number;
-}) {
+export function SiteHeader({ items, progress }: { items: NavItem[]; progress: number }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
   return (
     <header className="navbar">
       <div
@@ -40,14 +66,14 @@ export function SiteHeader({
         <Brand />
         <nav className="desktop-nav" aria-label="Main navigation">
           {items.map((item) => (
-            <a
+            <Link
               className="nav-link"
-              href={`#${item.id}`}
-              key={item.id}
-              aria-current={active === item.id ? "true" : undefined}
+              to={item.to}
+              key={item.to}
+              aria-current={pathname === item.to ? "page" : undefined}
             >
               {item.label}
-            </a>
+            </Link>
           ))}
           <Button variant="gold" asChild className="nav-cta">
             <Link to="/login">
@@ -70,17 +96,18 @@ export function SiteHeader({
       {menuOpen && (
         <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
           {items.map((item) => (
-            <a
+            <Link
               className="mobile-link"
-              href={`#${item.id}`}
-              key={item.id}
+              to={item.to}
+              key={item.to}
+              aria-current={pathname === item.to ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
             >
               {item.label}
-            </a>
+            </Link>
           ))}
           <Button variant="gold" asChild>
-            <Link to="/login">
+            <Link to="/login" onClick={() => setMenuOpen(false)}>
               Member Login <ArrowRight />
             </Link>
           </Button>
@@ -110,9 +137,9 @@ export function SiteFooter({ items }: { items: NavItem[] }) {
           <nav className="footer-links" aria-label="Footer navigation">
             <h2>Explore</h2>
             {items.map((item) => (
-              <a href={`#${item.id}`} key={item.id}>
+              <Link to={item.to} key={item.to}>
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
           <div className="footer-contact">
@@ -148,5 +175,51 @@ export function SiteFooter({ items }: { items: NavItem[] }) {
         </div>
       </div>
     </footer>
+  );
+}
+
+/** Shared public shell: skip link, header, footer and back-to-top on every page. */
+export function SiteLayout({ children }: { children: ReactNode }) {
+  const { progress, pastHero } = useScrollProgress();
+  return (
+    <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <SiteHeader items={publicNavItems} progress={progress} />
+      <main id="main">{children}</main>
+      <SiteFooter items={publicNavItems} />
+      {pastHero && (
+        <button
+          type="button"
+          className="to-top"
+          aria-label="Back to top"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          <ArrowUpIcon />
+        </button>
+      )}
+    </>
+  );
+}
+
+// Keeping the icon import local to the shell avoids another name collision in this file.
+function ArrowUpIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m5 12 7-7 7 7" />
+      <path d="M12 19V5" />
+    </svg>
   );
 }

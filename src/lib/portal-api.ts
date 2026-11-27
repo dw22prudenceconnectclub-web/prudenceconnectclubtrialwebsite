@@ -14,6 +14,21 @@ import type {
 
 type Failure = { message: string } | null;
 
+/**
+ * Dev demo mode: `VITE_DEMO_MODE=1` in .env, or `?demo=1` in the URL during local dev.
+ * `import.meta.env.DEV` becomes false in production, so the mock is never bundled or reachable
+ * on a deployed site even if the flag is set in the environment.
+ */
+export function isDemoMode() {
+  if (import.meta.env.DEV !== true) return false;
+  if (import.meta.env["VITE_DEMO_MODE"] === "1") return true;
+  return (
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demo") === "1"
+  );
+}
+
+const demo = () => import("./portal-api.demo");
+
 function db() {
   if (!supabase) throw new Error("The portal backend is not configured yet.");
   return supabase;
@@ -26,8 +41,50 @@ function done(result: { error: Failure }) {
   if (result.error) throw new Error(result.error.message);
 }
 
+// Session and profile: also used by AuthProvider so all backend reads stay in this module.
+export async function getAuthSnapshot() {
+  if (isDemoMode()) return (await demo()).getAuthSnapshot();
+  const client = db();
+  const { data } = await client.auth.getSession();
+  const user = data.session?.user ?? null;
+  if (!user) return { userId: null, email: null, profile: null };
+  const { data: profile, error } = await client
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return { userId: user.id, email: user.email ?? null, profile: (profile as Profile | null) ?? null };
+}
+
+export function subscribeAuth(listener: () => void) {
+  if (isDemoMode()) {
+    // The dynamic import resolves after AuthProvider mounts; subscribe as soon as it does.
+    let unsubscribe = () => {};
+    let cancelled = false;
+    void demo().then((module) => {
+      if (cancelled) return;
+      unsubscribe = module.subscribeAuth(listener);
+      listener();
+    });
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }
+  const { data } = db().auth.onAuthStateChange(() => listener());
+  return () => data.subscription.unsubscribe();
+}
+
+/** Dev-only: clears all mock data and signs out. Throws if called in a production build. */
+export async function resetDemoData() {
+  if (!isDemoMode()) throw new Error("Demo data can only be reset in development.");
+  await (await demo()).resetDemoData();
+}
+
 // Sign-in and registration
 export async function signIn(email: string, password: string) {
+  if (isDemoMode()) return (await demo()).signIn(email, password);
   const { error } = await db().auth.signInWithPassword({ email, password });
   if (error) throw new Error(error.message);
 }
@@ -38,6 +95,7 @@ export async function signUp(input: {
   grade: string;
   isExternal: boolean;
 }) {
+  if (isDemoMode()) return (await demo()).signUp(input);
   const { data, error } = await db().auth.signUp({
     email: input.email,
     password: input.password,
@@ -53,11 +111,13 @@ export async function signUp(input: {
   return { needsEmailConfirmation: data.session === null };
 }
 export async function signOutUser() {
+  if (isDemoMode()) return (await demo()).signOutUser();
   await db().auth.signOut();
 }
 
 // Announcements
 export async function listAnnouncements() {
+  if (isDemoMode()) return (await demo()).listAnnouncements();
   return rows<Announcement>(
     await db()
       .from("announcements")
@@ -71,14 +131,17 @@ export async function createAnnouncement(input: {
   body: string;
   category: AnnouncementCategory;
 }) {
+  if (isDemoMode()) return (await demo()).createAnnouncement(input);
   done(await db().from("announcements").insert(input));
 }
 export async function deleteAnnouncement(id: string) {
+  if (isDemoMode()) return (await demo()).deleteAnnouncement(id);
   done(await db().from("announcements").delete().eq("id", id));
 }
 
 // Duties
 export async function listDuties() {
+  if (isDemoMode()) return (await demo()).listDuties();
   return rows<Duty>(
     await db().from("duties").select("*").order("created_at", { ascending: false }).limit(200),
   );
@@ -89,17 +152,21 @@ export async function createDuty(input: {
   assignee_id: string;
   due_date: string | null;
 }) {
+  if (isDemoMode()) return (await demo()).createDuty(input);
   done(await db().from("duties").insert(input));
 }
 export async function setDutyStatus(id: string, status: DutyStatus) {
+  if (isDemoMode()) return (await demo()).setDutyStatus(id, status);
   done(await db().rpc("set_duty_status", { duty: id, new_status: status }));
 }
 export async function deleteDuty(id: string) {
+  if (isDemoMode()) return (await demo()).deleteDuty(id);
   done(await db().from("duties").delete().eq("id", id));
 }
 
 // People
 export async function listProfiles() {
+  if (isDemoMode()) return (await demo()).listProfiles();
   return rows<Profile>(await db().from("profiles").select("*").order("full_name"));
 }
 export async function adminUpdateProfile(input: {
@@ -109,6 +176,7 @@ export async function adminUpdateProfile(input: {
   rank: string;
   showOnBoard: boolean;
 }) {
+  if (isDemoMode()) return (await demo()).adminUpdateProfile(input);
   done(
     await db().rpc("admin_update_profile", {
       target: input.target,
@@ -122,6 +190,7 @@ export async function adminUpdateProfile(input: {
 
 // Attendance
 export async function listAttendance(filter?: { event_title: string; event_date: string }) {
+  if (isDemoMode()) return (await demo()).listAttendance(filter);
   let query = db().from("attendance").select("*");
   if (filter)
     query = query.eq("event_title", filter.event_title).eq("event_date", filter.event_date);
@@ -130,6 +199,7 @@ export async function listAttendance(filter?: { event_title: string; event_date:
 export async function saveAttendance(
   list: { event_title: string; event_date: string; member_id: string; status: AttendanceStatus }[],
 ) {
+  if (isDemoMode()) return (await demo()).saveAttendance(list);
   if (!list.length) return;
   done(
     await db().from("attendance").upsert(list, { onConflict: "event_title,event_date,member_id" }),
@@ -138,13 +208,24 @@ export async function saveAttendance(
 
 // Messages to the directors
 export async function sendMessage(input: { topic: string | null; body: string }) {
+  if (isDemoMode()) return (await demo()).sendMessage(input);
   done(await db().from("messages").insert(input));
 }
 export async function listMessages() {
+  if (isDemoMode()) return (await demo()).listMessages();
   return rows<Message>(
     await db().from("messages").select("*").order("created_at", { ascending: false }).limit(200),
   );
 }
 export async function replyToMessage(id: string, reply: string) {
+  if (isDemoMode()) return (await demo()).replyToMessage(id, reply);
   done(await db().rpc("reply_to_message", { message: id, reply_text: reply }));
+}
+
+/** Public board: name + rank only. The route falls back to club.ts when no backend is configured. */
+export async function listPublicBoard() {
+  if (isDemoMode()) return (await demo()).listPublicBoard();
+  return rows<{ full_name: string; rank_title: string }>(
+    await db().from("public_board").select("full_name, rank_title").order("rank_title"),
+  );
 }

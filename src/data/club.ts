@@ -51,13 +51,22 @@ export const events: ClubEvent[] = [
   { title: "CyberQuest", date: "2026-11-26", category: "Quiz", status: "completed" },
   { title: "Quiz O Mania", date: "2026-11-27", category: "Quiz", status: "pending" },
 ];
-export function filterEvents(category: Category) {
+/**
+ * A planned event becomes completed once its date has passed. `today` is supplied by the
+ * page after mount (YYYY-MM-DD); the empty default keeps server and first client render equal.
+ */
+export function eventStatus(event: ClubEvent, today = ""): EventStatus {
+  if (event.status === "completed" || (today !== "" && event.date < today)) return "completed";
+  return "pending";
+}
+export function filterEvents(category: Category, today = "") {
   return events
     .filter((event) => category === "All events" || event.category === category)
+    .map((event) => ({ ...event, status: eventStatus(event, today) }))
     .reverse();
 }
-export function upcomingEvents() {
-  return events.filter((event) => event.status === "pending");
+export function upcomingEvents(today = "") {
+  return events.filter((event) => eventStatus(event, today) === "pending");
 }
 export function formatEventDate(date: string, options: Intl.DateTimeFormatOptions) {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { ...options, timeZone: "UTC" });
@@ -170,6 +179,26 @@ export function groupBoard<T extends { role: string }>(people: T[]) {
     .filter((tier) => tier.people.length > 0);
 }
 
+/**
+ * The live `public_board` view exposes only name and rank. Group it by the same rank
+ * ladder used for the static board; anything unrecognised sits with the directors.
+ */
+export type PublicBoardPerson = { full_name: string; rank_title: string };
+export function groupPublicBoard<T extends PublicBoardPerson>(people: T[]) {
+  const tierOf = (rank: string) =>
+    boardTiers.find((tier) => (tier.roles as readonly string[]).includes(rank))?.key ?? "directors";
+  const order = boardTiers.map((tier) => tier.key);
+  return boardTiers
+    .map((tier) => ({
+      ...tier,
+      people: people
+        .filter((person) => tierOf(person.rank_title) === tier.key)
+        .sort((a, b) => a.rank_title.localeCompare(b.rank_title)),
+    }))
+    .filter((tier) => tier.people.length > 0)
+    .sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+}
+
 // Contact details for the Help section. Empty values stay hidden until you fill them in.
 export const contact = { email: "", phone: "", advisor: "" };
 export const hasContact =
@@ -194,7 +223,7 @@ export const faqs = [
   {
     question: "Where do I find the member portal?",
     answer:
-      "Use Member Login in the menu. The portal is coming soon and will hold announcements, duties and your attendance sheet.",
+      "Use Member Login in the menu. Once sign-in is connected, your portal holds announcements, duties, attendance and a way to message the directors.",
   },
   {
     question: "How can my organisation collaborate with the club?",

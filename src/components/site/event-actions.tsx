@@ -8,8 +8,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { downloadIcs } from "@/lib/calendar";
 import { sendMessage } from "@/lib/portal-api";
 
-export function AddAllUpcoming() {
-  const list = upcomingEvents();
+export function AddAllUpcoming({ today = "" }: { today?: string }) {
+  const list = upcomingEvents(today);
   if (list.length === 0) return null;
   return (
     <Button

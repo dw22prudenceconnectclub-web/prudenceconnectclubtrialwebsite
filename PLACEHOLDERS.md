@@ -8,4 +8,4 @@ Everything below is hidden or clearly labelled until real information is added i
 - **Registration endpoint** (`participation.endpoint`): until set, the participation form says it is a preview and sends nothing.
 - **Contact details and advisor information**: needed for a Help page. None are stored yet.
 - **Event times and venues**: events have dates only, so calendar entries are all-day.
-- **AI Gateway key** (`AI_GATEWAY_API_KEY`): needed for the events assistant.
+- **Supabase keys** (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`): needed for sign-in and the portals.
