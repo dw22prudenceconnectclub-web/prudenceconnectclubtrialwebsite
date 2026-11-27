@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { board, media, socialLinks } from "@/data/club";
 import { useScrollProgress } from "@/hooks/use-site-effects";
-import { isDemoMode } from "@/lib/portal-api";
+import { useDemoMode } from "@/hooks/use-demo-mode";
 
 export type SitePath = "/about" | "/events" | "/collabs" | "/media" | "/board" | "/join" | "/help";
 export type NavItem = { to: SitePath; label: string };
@@ -175,7 +175,7 @@ export function SiteFooter({ items }: { items: NavItem[] }) {
 /** Shared public shell: skip link, header, footer and back-to-top on every page. */
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { progress, pastHero } = useScrollProgress();
-  const demo = isDemoMode();
+  const demo = useDemoMode();
   return (
     <>
       {demo && (

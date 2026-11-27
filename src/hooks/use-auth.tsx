@@ -9,8 +9,9 @@ import {
   type ReactNode,
 } from "react";
 import { backendConfigured } from "@/lib/supabase";
-import { getAuthSnapshot, isDemoMode, subscribeAuth } from "@/lib/portal-api";
+import { getAuthSnapshot, subscribeAuth } from "@/lib/portal-api";
 import type { Profile } from "@/lib/portal-types";
+import { useDemoMode } from "./use-demo-mode";
 
 type AuthState = {
   loading: boolean;
@@ -34,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Start as loading on both server and client so hydration matches; the effect resolves it.
   const [state, setState] = useState<AuthState>(empty);
   const active = useRef(true);
-  const demo = isDemoMode();
+  const demo = useDemoMode();
 
   const refresh = useCallback(async () => {
     try {

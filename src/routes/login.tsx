@@ -95,7 +95,7 @@ function Login() {
           </p>
         )}
         {notice && <p className="mt-4 rounded-md border border-border p-3 text-sm">{notice}</p>}
-        {demo && (
+        {demo && import.meta.env.DEV && (
           <div className="mt-4 rounded-md border border-border p-3 text-sm">
             <p className="font-medium">Development demo accounts</p>
             <p className="mt-1 text-xs text-muted-foreground">

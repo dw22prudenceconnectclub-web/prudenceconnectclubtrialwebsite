@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import { isDemoMode, resetDemoData, signOutUser } from "@/lib/portal-api";
+import { resetDemoData, signOutUser } from "@/lib/portal-api";
+import { useDemoMode } from "@/hooks/use-demo-mode";
 import {
   canAccess,
   homePath,
@@ -91,7 +92,7 @@ export function PortalShell({
   children: ReactNode;
 }) {
   const { profile, refresh } = useAuth();
-  const demo = isDemoMode();
+  const demo = useDemoMode();
   const reachable = (Object.keys(portalPaths) as Portal[]).filter(
     (p) => profile && canAccess(profile.role, p),
   );
