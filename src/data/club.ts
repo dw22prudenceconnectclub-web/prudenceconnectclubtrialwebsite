@@ -100,3 +100,29 @@ export const socialLinks: Record<"instagram" | "youtube", string> = { instagram:
 // URL that accepts a JSON POST). While it is empty the form runs as a clearly labelled preview
 // and nothing is sent anywhere.
 export const participation = { endpoint: "" };
+
+
+// Board ranks, top down. The public Board section groups people under these headings.
+export const boardTiers = [
+  { key: "presidency", label: "Presidency", roles: ["President", "Vice President"] },
+  { key: "secretariat", label: "Secretaries and Treasurer", roles: ["Secretary", "Joint Secretary", "Treasurer"] },
+  { key: "directors", label: "Directors", roles: [] as string[] },
+] as const;
+export function groupBoard<T extends { role: string }>(people: T[]) {
+  const tierOf = (role: string) => boardTiers.find((tier) => (tier.roles as readonly string[]).includes(role))?.key ?? "directors";
+  return boardTiers
+    .map((tier) => ({ ...tier, people: people.filter((person) => tierOf(person.role) === tier.key) }))
+    .filter((tier) => tier.people.length > 0);
+}
+
+// Contact details for the Help section. Empty values stay hidden until you fill them in.
+export const contact = { email: "", phone: "", advisor: "" };
+export const hasContact = Object.values(contact).some(Boolean) || Object.values(socialLinks).some(Boolean);
+
+export const faqs = [
+  { question: "Who can register to participate?", answer: "Registration is for students of Prudence School, Dwarka. Every registration is reviewed and approved by the club admin before a place is confirmed." },
+  { question: "How do I get approved?", answer: "Send your registration with your name and grade. The admin checks it against the school list and confirms your place." },
+  { question: "What information does the club keep?", answer: "Only what the form asks for: your name, grade and the event you chose. Nothing is stored by this website until online registration is connected." },
+  { question: "Where do I find the member portal?", answer: "Use Member Login in the menu. The portal is coming soon and will hold announcements, duties and your attendance sheet." },
+  { question: "How can my organisation collaborate with the club?", answer: "Speak with a member of the board at Prudence School, or use the contact details on this page once they are published." },
+];

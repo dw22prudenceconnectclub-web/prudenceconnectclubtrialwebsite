@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ClubGear } from "@/components/club-gear";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { nextEvent } from "@/data/portal";
-import { avenues, board, categories, collabs, events, filterEvents, formatEventDate, media, stats, statItems, type Category } from "@/data/club";
+import { avenues, board, categories, collabs, contact, events, faqs, filterEvents, formatEventDate, groupBoard, hasContact, media, socialLinks, stats, statItems, type Category } from "@/data/club";
 
 const avenueIcons: Record<string, LucideIcon> = { club: Users, community: HeartHandshake, vocational: BriefcaseBusiness, international: Globe2 };
 
