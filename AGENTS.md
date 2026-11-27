@@ -40,8 +40,9 @@ TanStack Start + TanStack Router (file routes), React 19, Tailwind 4, shadcn/Rad
 - `supabase/migrations/20261128000000_portal.sql`: full schema + RLS. Tables: profiles, announcements, duties, attendance, messages; view `public_board`; RPCs `set_duty_status`, `reply_to_message`, `admin_update_profile`. New sign-ups are always `member` + `pending`; role/status change only via admin RPC. First admin is created by running the SQL comment at the bottom of the migration.
 
 ## Status
-Done: formal redesign; Lovable removed; participate wording; calendar export; sign-in + request access; role-gated portals; full member portal; schema/RLS written. Checks at last run: tsc clean, 14/14 tests, eslint 0 errors (build compiled but hit the OneDrive `EBUSY`).
-Not verified: nothing has been run against a real Supabase project or viewed in a browser. Event dates in `club.ts` were assumed (Oct–Nov 2026) and may be stale: derive upcoming/past from today's date.
+Done: formal redesign; Lovable removed; participate wording; calendar export; sign-in + request access; role-gated portals; full member, director and admin portals; schema/RLS + message rate-limit migrations; split public routes; dev-only demo backend; rank-based public board; help page; date-derived event status.
+Checks at last run (2026-11-28): `npm test` 39/39, `npx tsc --noEmit` clean, `npx eslint src` 0 errors (12 existing fast-refresh warnings), `npm run build` succeeds. Verified the production bundle contains no `portal-api.demo` chunk; the dev server serves it behind `import.meta.env.DEV`.
+Still owner-only / not verified: nothing has been run against a real Supabase project or viewed in a real browser. Real board/media/social/contact details and the participation endpoint remain TODO in `PLACEHOLDERS.md`. Event dates in `club.ts` are assumed (Oct–Nov 2026); status is now derived from today after mount.
 
 ## Task list (finish UI first, then backend)
 1. **Dev demo mode** so portals can be built and viewed without Supabase: a dev-only mock behind `import.meta.env.DEV` + a flag, implementing the same functions as `portal-api.ts`. Must never ship in production builds. Without this, `PortalGate` shows "Portal not connected".
@@ -53,6 +54,8 @@ Not verified: nothing has been run against a real Supabase project or viewed in 
 7. Mobile + keyboard/a11y pass; reduce empty space; consistent glassmorphism.
 8. Replace placeholders listed in `PLACEHOLDERS.md`; add tests for new logic.
 9. Later (Lovable/Supabase): create the project, run the migration, set `.env`, create first admin, verify RLS with a non-admin account, add rate limiting for messages.
+
+List status: 1–5 and 7 are implemented; 6 and 9 need owner-only data or a real Supabase project (see `SUPABASE_SETUP.md` and `PLACEHOLDERS.md`); tests for the new logic were added under item 8.
 
 ## Working style the owner wants
 Direct, evidence-based, flag assumptions and security issues, challenge weak reasoning, no fluff, no invented facts or links. Prefer shipping over planning, but keep it correct. Say what you verified versus assumed.

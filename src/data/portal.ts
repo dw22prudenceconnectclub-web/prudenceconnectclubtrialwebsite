@@ -1,17 +1,19 @@
-import { events } from "./club";
+import { eventStatus, events, type ClubEvent } from "./club";
 
-export function completedEvents() {
+export function completedEvents(today = "") {
   return events
-    .filter((event) => event.status === "completed")
+    .filter((event) => eventStatus(event, today) === "completed")
     .sort((a, b) => b.date.localeCompare(a.date));
 }
-export function nextEvent(today: string) {
+
+export function nextEvent(today: string): ClubEvent | null {
   return (
     events
-      .filter((event) => event.status === "pending" && event.date >= today)
+      .filter((event) => eventStatus(event, today) === "pending" && (!today || event.date >= today))
       .sort((a, b) => a.date.localeCompare(b.date))[0] ?? null
   );
 }
+
 export function attendanceCsv(rows: { title: string; date: string; status: string }[]) {
   const cell = (value: string) => `"${value.replaceAll('"', '""')}"`;
   return [

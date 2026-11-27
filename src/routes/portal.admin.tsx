@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Panel, PortalGate, PortalShell } from "@/components/portal/ui";
+import { PortalGate, PortalShell } from "@/components/portal/ui";
 import { ProfileCard } from "@/components/portal/member";
+import { ApprovalsPanel, OverviewPanel, PeoplePanel } from "@/components/portal/admin";
 
 export const Route = createFileRoute("/portal/admin")({
   head: () => ({
     meta: [
-      { title: "Admin Portal — Prudence Connect Club" },
+      { title: "President / Admin Portal — Prudence Connect Club" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -17,14 +18,9 @@ function AdminPortal() {
     <PortalGate portal="admin">
       <PortalShell portal="admin" title="President / Admin portal">
         <ProfileCard />
-        <Panel
-          title="Coming next"
-          note="Approving sign-ups, assigning roles and ranks, and choosing who appears on the public board are the next screens."
-        >
-          <p className="text-sm text-muted-foreground">
-            Access control is already live: only approved admins can open this page.
-          </p>
-        </Panel>
+        <OverviewPanel />
+        <ApprovalsPanel />
+        <PeoplePanel />
       </PortalShell>
     </PortalGate>
   );

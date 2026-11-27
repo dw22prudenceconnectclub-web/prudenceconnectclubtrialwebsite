@@ -9,7 +9,7 @@ const description =
 
 export const Route = createFileRoute("/join")({
   validateSearch: (search: Record<string, unknown>) => ({
-    event: typeof search.event === "string" ? search.event : "",
+    event: typeof search["event"] === "string" ? search["event"] : "",
   }),
   head: () => siteHead("Participate", description),
   component: JoinPage,

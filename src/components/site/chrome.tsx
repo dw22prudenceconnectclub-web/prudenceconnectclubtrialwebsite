@@ -7,14 +7,7 @@ import { board, media, socialLinks } from "@/data/club";
 import { useScrollProgress } from "@/hooks/use-site-effects";
 import { isDemoMode } from "@/lib/portal-api";
 
-export type SitePath =
-  | "/about"
-  | "/events"
-  | "/collabs"
-  | "/media"
-  | "/board"
-  | "/join"
-  | "/help";
+export type SitePath = "/about" | "/events" | "/collabs" | "/media" | "/board" | "/join" | "/help";
 export type NavItem = { to: SitePath; label: string };
 
 /** Sections with no approved content stay out of the navigation until data is added. */

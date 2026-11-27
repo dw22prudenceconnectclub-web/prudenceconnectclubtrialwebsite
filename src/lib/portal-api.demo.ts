@@ -26,8 +26,7 @@ type DemoState = {
 };
 
 const storageKey = "pcc-demo-v1";
-const stamp = (offsetMinutes = 0) =>
-  new Date(Date.now() - offsetMinutes * 60_000).toISOString();
+const stamp = (offsetMinutes = 0) => new Date(Date.now() - offsetMinutes * 60_000).toISOString();
 
 function seed(): DemoState {
   return {
@@ -212,7 +211,9 @@ export async function signIn(email: string, password: string) {
   if (!password) throw new Error("Enter a password.");
   const profile = store().profiles.find((p) => demoEmails[p.id] === email.trim().toLowerCase());
   if (!profile) {
-    throw new Error("Demo sign-in only: use admin@demo.local, director@demo.local, member@demo.local or pending@demo.local.");
+    throw new Error(
+      "Demo sign-in only: use admin@demo.local, director@demo.local, member@demo.local or pending@demo.local.",
+    );
   }
   store().currentUserId = profile.id;
   persist();

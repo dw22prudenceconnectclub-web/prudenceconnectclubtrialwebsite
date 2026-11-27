@@ -39,8 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const snapshot = await getAuthSnapshot();
-      if (active.current)
-        setState({ loading: false, ...snapshot, error: "" });
+      if (active.current) setState({ loading: false, ...snapshot, error: "" });
     } catch (e) {
       if (active.current)
         setState({

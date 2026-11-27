@@ -75,7 +75,7 @@ export function Hero({ today }: { today: string | null }) {
               </Link>
             </Button>
             <Button variant="heroOutline" asChild className="hero-button">
-              <Link to="/join">
+              <Link to="/join" search={{ event: "" }}>
                 Participate in Events <Users />
               </Link>
             </Button>
@@ -572,7 +572,11 @@ export function Board() {
 }
 
 /** Live board from `public_board` (name + rank only). No grade, email or photo is exposed. */
-export function PublicBoardView({ people }: { people: { full_name: string; rank_title: string }[] }) {
+export function PublicBoardView({
+  people,
+}: {
+  people: { full_name: string; rank_title: string }[];
+}) {
   if (!people.length) return null;
   return (
     <section id="board" className="section">
@@ -588,11 +592,18 @@ export function PublicBoardView({ people }: { people: { full_name: string; rank_
         </div>
         <div className="board-tiers">
           {groupPublicBoard(people).map((tier) => (
-            <section className="board-tier" key={tier.key} aria-labelledby={`board-tier-${tier.key}`}>
+            <section
+              className="board-tier"
+              key={tier.key}
+              aria-labelledby={`board-tier-${tier.key}`}
+            >
               <h3 id={`board-tier-${tier.key}`}>{tier.label}</h3>
               <div className="board-grid">
                 {tier.people.map((person) => (
-                  <article className="board-person" key={`${person.rank_title}-${person.full_name}`}>
+                  <article
+                    className="board-person"
+                    key={`${person.rank_title}-${person.full_name}`}
+                  >
                     <div className="board-photo">
                       <UserRound aria-hidden="true" />
                     </div>

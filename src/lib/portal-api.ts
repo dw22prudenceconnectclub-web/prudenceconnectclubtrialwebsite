@@ -27,7 +27,14 @@ export function isDemoMode() {
   );
 }
 
-const demo = () => import("./portal-api.demo");
+/**
+ * The import sits behind a build-time constant: Vite replaces `import.meta.env.DEV` with
+ * `false` in production, making this import unreachable so the mock is dropped from the bundle.
+ */
+async function demo() {
+  if (!import.meta.env.DEV) throw new Error("Demo mode is unavailable in production.");
+  return import("./portal-api.demo");
+}
 
 function db() {
   if (!supabase) throw new Error("The portal backend is not configured yet.");
@@ -54,7 +61,11 @@ export async function getAuthSnapshot() {
     .eq("id", user.id)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return { userId: user.id, email: user.email ?? null, profile: (profile as Profile | null) ?? null };
+  return {
+    userId: user.id,
+    email: user.email ?? null,
+    profile: (profile as Profile | null) ?? null,
+  };
 }
 
 export function subscribeAuth(listener: () => void) {

@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Panel, PortalGate, PortalShell } from "@/components/portal/ui";
+import { PortalGate, PortalShell } from "@/components/portal/ui";
 import { ProfileCard } from "@/components/portal/member";
+import {
+  AnnouncementComposer,
+  AttendancePanel,
+  DutyAssignmentPanel,
+  InboxPanel,
+} from "@/components/portal/director";
 
 export const Route = createFileRoute("/portal/director")({
   head: () => ({
@@ -17,15 +23,10 @@ function DirectorPortal() {
     <PortalGate portal="director">
       <PortalShell portal="director" title="Director portal">
         <ProfileCard />
-        <Panel
-          title="Coming next"
-          note="Inbox for member messages, announcements, duty assignment and attendance marking are built in the API layer and are the next screens."
-        >
-          <p className="text-sm text-muted-foreground">
-            Access control is already live: only approved directors, secretaries and admins can open
-            this page.
-          </p>
-        </Panel>
+        <InboxPanel />
+        <AttendancePanel />
+        <DutyAssignmentPanel />
+        <AnnouncementComposer />
       </PortalShell>
     </PortalGate>
   );

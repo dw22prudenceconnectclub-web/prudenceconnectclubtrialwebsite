@@ -10,7 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as BoardRouteImport } from './routes/board'
+import { Route as CollabsRouteImport } from './routes/collabs'
+import { Route as EventsRouteImport } from './routes/events'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MediaRouteImport } from './routes/media'
 import { Route as PortalIndexRouteImport } from './routes/portal.index'
 import { Route as PortalAdminRouteImport } from './routes/portal.admin'
 import { Route as PortalDirectorRouteImport } from './routes/portal.director'
@@ -21,9 +28,44 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoardRoute = BoardRouteImport.update({
+  id: '/board',
+  path: '/board',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollabsRoute = CollabsRouteImport.update({
+  id: '/collabs',
+  path: '/collabs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaRoute = MediaRouteImport.update({
+  id: '/media',
+  path: '/media',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalIndexRoute = PortalIndexRouteImport.update({
@@ -49,7 +91,14 @@ const PortalMemberRoute = PortalMemberRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/board': typeof BoardRoute
+  '/collabs': typeof CollabsRoute
+  '/events': typeof EventsRoute
+  '/help': typeof HelpRoute
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/media': typeof MediaRoute
   '/portal/admin': typeof PortalAdminRoute
   '/portal/director': typeof PortalDirectorRoute
   '/portal/member': typeof PortalMemberRoute
@@ -57,7 +106,14 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/board': typeof BoardRoute
+  '/collabs': typeof CollabsRoute
+  '/events': typeof EventsRoute
+  '/help': typeof HelpRoute
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/media': typeof MediaRoute
   '/portal/admin': typeof PortalAdminRoute
   '/portal/director': typeof PortalDirectorRoute
   '/portal/member': typeof PortalMemberRoute
@@ -66,7 +122,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/board': typeof BoardRoute
+  '/collabs': typeof CollabsRoute
+  '/events': typeof EventsRoute
+  '/help': typeof HelpRoute
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/media': typeof MediaRoute
   '/portal/admin': typeof PortalAdminRoute
   '/portal/director': typeof PortalDirectorRoute
   '/portal/member': typeof PortalMemberRoute
@@ -76,7 +139,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/board'
+    | '/collabs'
+    | '/events'
+    | '/help'
+    | '/join'
     | '/login'
+    | '/media'
     | '/portal/admin'
     | '/portal/director'
     | '/portal/member'
@@ -84,7 +154,14 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/board'
+    | '/collabs'
+    | '/events'
+    | '/help'
+    | '/join'
     | '/login'
+    | '/media'
     | '/portal/admin'
     | '/portal/director'
     | '/portal/member'
@@ -92,7 +169,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
+    | '/board'
+    | '/collabs'
+    | '/events'
+    | '/help'
+    | '/join'
     | '/login'
+    | '/media'
     | '/portal/admin'
     | '/portal/director'
     | '/portal/member'
@@ -101,7 +185,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  BoardRoute: typeof BoardRoute
+  CollabsRoute: typeof CollabsRoute
+  EventsRoute: typeof EventsRoute
+  HelpRoute: typeof HelpRoute
+  JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
+  MediaRoute: typeof MediaRoute
   PortalAdminRoute: typeof PortalAdminRoute
   PortalDirectorRoute: typeof PortalDirectorRoute
   PortalMemberRoute: typeof PortalMemberRoute
@@ -117,11 +208,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/board': {
+      id: '/board'
+      path: '/board'
+      fullPath: '/board'
+      preLoaderRoute: typeof BoardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collabs': {
+      id: '/collabs'
+      path: '/collabs'
+      fullPath: '/collabs'
+      preLoaderRoute: typeof CollabsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media': {
+      id: '/media'
+      path: '/media'
+      fullPath: '/media'
+      preLoaderRoute: typeof MediaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal/': {
@@ -157,7 +297,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  BoardRoute: BoardRoute,
+  CollabsRoute: CollabsRoute,
+  EventsRoute: EventsRoute,
+  HelpRoute: HelpRoute,
+  JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,
+  MediaRoute: MediaRoute,
   PortalAdminRoute: PortalAdminRoute,
   PortalDirectorRoute: PortalDirectorRoute,
   PortalMemberRoute: PortalMemberRoute,

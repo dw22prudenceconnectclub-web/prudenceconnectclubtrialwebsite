@@ -58,8 +58,8 @@ function HelpPage() {
               </ul>
             ) : (
               <p>
-                Contact details and the faculty advisor have not been published yet. Please speak
-                to a member of the board at Prudence School.
+                Contact details and the faculty advisor have not been published yet. Please speak to
+                a member of the board at Prudence School.
               </p>
             )}
             <div className="help-inbox">
