@@ -232,17 +232,17 @@ function BoardSection() {
 
   return (
     <div id="board" className="anchor-section">
-      {error && (
-        <PageEmpty>
-          The live board could not be loaded ({error}). Nothing is shown in its place.
-        </PageEmpty>
-      )}
-      {!error && configured && loading && people.length === 0 ? (
+      {error ? (
+        <BoardPlaceholder
+          roles={board.map((person) => person.role)}
+          note="The live board could not be loaded. Names stay hidden until an administrator publishes them."
+        />
+      ) : configured && loading && people.length === 0 ? (
         <PageEmpty>Loading the board…</PageEmpty>
       ) : people.length > 0 ? (
         <PublicBoardView people={people} />
       ) : (
-        !error && <BoardPlaceholder roles={board.map((person) => person.role)} />
+        <BoardPlaceholder roles={board.map((person) => person.role)} />
       )}
     </div>
   );
