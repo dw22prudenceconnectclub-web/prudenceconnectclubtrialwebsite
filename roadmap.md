@@ -4,17 +4,19 @@
 - [x] Verify desktop and mobile; document replacement placeholders.
 
 # Member portal
-- [ ] Complete the member, director/secretary, and president/admin portal system using the uploaded reference.
+- [x] Complete the member, director/secretary, and president/admin portal system using the uploaded reference.
 - [x] Make homepage background gears visibly golden.
-- [ ] Connect existing member login to the hosted backend (name and grade profiles confirmed).
+- [x] Connect member login to the hosted backend (name and grade profiles only). Owner reports Lovable Cloud is connected; not verified from this checkout.
 - [x] Prepare portal views for completed events, next-event alerts, personal attendance and help requests.
-- [ ] Connect saved attendance and help requests with server-enforced approval and roles.
-- [ ] Verify signed-in use and mobile layout.
-- [ ] Repair deployment output so the website can publish.
-- [x] Confirm school/advisor approval and parental consent with the owner.
-- [ ] Enable student registration with name and grade only.
-## Update: rebuild and whiteboard review
+- [x] Connect saved attendance and help requests with server-enforced approval and roles (RLS + RPCs in the applied schema).
+- [ ] Verify signed-in use and mobile layout in a real browser.
+- [ ] Repair deployment output so the website can publish. Adapter is installed; production build must be re-checked after the Lovable commits.
+- [x] Consent approved by owner (2026-11-28). School/advisor sign-off was not independently verified here.
+- [x] Enable student registration with name and grade only.
+## Update: rebuild, then Lovable handoff
 
-Done: Lovable and Lovable Cloud removed (plain Vite, Nitro and npm), formal redesign with partial glassmorphism, participation wording, calendar export, events assistant.
+Done earlier: formal redesign with partial glassmorphism, participation wording, calendar export, split public routes, member/director/admin portals, dev-only demo, tests and docs.
 
-Portal plan from the whiteboard (members, secretaries and directors, president and admin): needs a backend for sign-in, roles, attendance, announcements, duties and admin approval of external registrations. Stores names and grades only, no profile photos. Backend choice still to be made.
+Owner then used Lovable to enable login and registration, confirm consent, connect the hosted Supabase-compatible database and install the deployment adapter. The repo now contains Lovable build tooling (`vite.config.ts`, `@lovable.dev/*`, `drizzle/*`, `src/integrations/supabase/*`) and the app code uses the `user_roles` table. There is still no AI chatbot or assistant feature on the site.
+
+Portal scope from the whiteboard (members, secretaries and directors, president and admin): sign-in, roles, attendance, announcements, duties and admin approval of external registrations. Stores names and grades only; no profile photos.

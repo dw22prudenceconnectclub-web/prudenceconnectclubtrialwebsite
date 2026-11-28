@@ -11,7 +11,13 @@ import {
 
 export const Route = createFileRoute("/portal/director")({
   head: () => ({
-    meta: [...siteHead("Director Portal", "Manage club attendance, announcements, assigned duties and the directors’ inbox.").meta, { name: "robots", content: "noindex" }],
+    meta: [
+      ...siteHead(
+        "Director Portal",
+        "Manage club attendance, announcements, assigned duties and the directors’ inbox.",
+      ).meta,
+      { name: "robots", content: "noindex" },
+    ],
   }),
   component: DirectorPortal,
 });

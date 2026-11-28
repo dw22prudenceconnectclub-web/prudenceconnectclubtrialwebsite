@@ -6,7 +6,10 @@ import { siteHead } from "@/components/site/page";
 
 export const Route = createFileRoute("/portal/")({
   head: () => ({
-    meta: [...siteHead("Portal", "Access the Prudence Connect Club portal for your approved role.").meta, { name: "robots", content: "noindex" }],
+    meta: [
+      ...siteHead("Portal", "Access the Prudence Connect Club portal for your approved role.").meta,
+      { name: "robots", content: "noindex" },
+    ],
   }),
   component: PortalIndex,
 });

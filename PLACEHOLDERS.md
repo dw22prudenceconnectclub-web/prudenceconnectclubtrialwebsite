@@ -12,7 +12,7 @@ Everything below is hidden or clearly labelled until real information is added i
 
 ## Backend setup still owned by the club
 
-- **Supabase project and migrations**: create the project, run both files in `supabase/migrations/`, set `.env`, and promote your own sign-up to the first admin. Steps are in `SUPABASE_SETUP.md`. Until then the portals show "Portal not connected" (or use the dev-only `?demo=1` sample data).
-- **Message rate limit**: apply `20261128010000_message_rate_limit.sql` after the schema migration.
+- **Hosted backend**: the owner reports Lovable Cloud is connected and `drizzle/migrations/0000_connect_secure_club_portal.sql` was applied. This checkout has no `.env`, so live sign-in was not verified here. Set the keys locally and promote your own sign-up to first admin using `SUPABASE_SETUP.md`. For a separate plain-Supabase project, use `supabase/migrations/` instead — never both paths on one database.
+- **Message rate limit**: already included in both schema migrations; `20261128010000_message_rate_limit.sql` is only an idempotent re-applier.
 - **Row level security check**: verify with a non-admin account using the checklist in `SUPABASE_SETUP.md`.
-- **Consent before real names**: members are mostly minors. Get school/advisor sign-off and handle parental consent under the DPDP Act before storing or publishing real names and grades.
+- **Consent status**: owner approved student registration on 2026-11-28. Only name and grade are stored; no profile photos. School/advisor sign-off was reported by the owner but not independently verified here — confirm it before publishing real names or grades publicly.

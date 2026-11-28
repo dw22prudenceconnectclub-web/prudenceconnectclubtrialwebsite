@@ -12,7 +12,13 @@ import {
 
 export const Route = createFileRoute("/portal/member")({
   head: () => ({
-    meta: [...siteHead("Member Portal", "Club events, announcements, duties, personal attendance and messages to directors.").meta, { name: "robots", content: "noindex" }],
+    meta: [
+      ...siteHead(
+        "Member Portal",
+        "Club events, announcements, duties, personal attendance and messages to directors.",
+      ).meta,
+      { name: "robots", content: "noindex" },
+    ],
   }),
   component: MemberPortal,
 });

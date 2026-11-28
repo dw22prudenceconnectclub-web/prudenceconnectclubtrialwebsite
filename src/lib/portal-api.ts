@@ -12,15 +12,34 @@ import type {
   ProfileStatus,
 } from "./portal-types";
 
-const profileColumns = "id, full_name, grade, status, is_external, rank_title, show_on_board, created_at";
+const profileColumns =
+  "id, full_name, grade, status, is_external, rank_title, show_on_board, created_at";
 
-async function withRoles(profiles: Omit<Profile, "role">[]): Promise<Profile[]> {
+/** Generated Supabase types widen text columns to `string`; narrow them before they reach the UI. */
+type RawProfile = Omit<Profile, "role" | "status"> & { status: string };
+
+function profileStatus(value: string): ProfileStatus {
+  if (value === "pending" || value === "approved" || value === "rejected") return value;
+  throw new Error(`Unexpected profile status: ${value}`);
+}
+
+async function withRoles(profiles: RawProfile[]): Promise<Profile[]> {
   if (!profiles.length) return [];
-  const { data, error } = await db().from("user_roles").select("user_id, role").in("user_id", profiles.map((p) => p.id));
+  const { data, error } = await db()
+    .from("user_roles")
+    .select("user_id, role")
+    .in(
+      "user_id",
+      profiles.map((p) => p.id),
+    );
   if (error) throw new Error(error.message);
   return profiles.map((profile) => {
     const role = data?.find((r) => r.user_id === profile.id)?.role;
-    return { ...profile, role: role === "admin" || role === "director" ? role : "member" };
+    return {
+      ...profile,
+      status: profileStatus(profile.status),
+      role: role === "admin" || role === "director" ? role : "member",
+    };
   });
 }
 
@@ -77,7 +96,7 @@ export async function getAuthSnapshot() {
   return {
     userId: user.id,
     email: user.email ?? null,
-    profile: profile ? (await withRoles([profile]))[0] ?? null : null,
+    profile: profile ? ((await withRoles([profile as RawProfile]))[0] ?? null) : null,
   };
 }
 
@@ -195,7 +214,9 @@ export async function deleteDuty(id: string) {
 // People
 export async function listProfiles() {
   if (isDemoMode()) return (await demo()).listProfiles();
-  return withRoles(rows<Omit<Profile, "role">>(await db().from("profiles").select(profileColumns).order("full_name")));
+  return withRoles(
+    rows<RawProfile>(await db().from("profiles").select(profileColumns).order("full_name")),
+  );
 }
 export async function adminUpdateProfile(input: {
   target: string;

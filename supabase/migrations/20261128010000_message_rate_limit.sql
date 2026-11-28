@@ -1,5 +1,6 @@
 -- Limit how often an approved member can write to the directors' inbox.
--- Run this AFTER 20261128000000_portal.sql. It is safe to re-run.
+-- The schema migrations already include this trigger; this file is an idempotent
+-- way to add or refresh it on an older database. Safe to re-run.
 --
 -- The limit is deliberately small: three messages in five minutes. Tune the two
 -- values below if the club needs a different policy.

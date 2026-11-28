@@ -43,11 +43,11 @@ Demo data is stored in `sessionStorage`; use **Reset demo data** in the portal h
 - `src/data/club.ts`: public content (events, board, media, social links, contact details, participation form endpoint). Most content changes happen here.
 - `src/lib/calendar.ts`: `.ics` export and Google Calendar links for events.
 - `src/lib/interact-sheet.ts`: CSV export in the Interact sheet format for director attendance marking.
-- `supabase/migrations/`: schema, row level security, the public board view and the message rate limit.
+- `supabase/migrations/`: aligned schema for a plain-Supabase project; the connected Lovable Cloud database uses `drizzle/migrations/0000_connect_secure_club_portal.sql` instead. Both define `profiles` + `user_roles`, row level security, the public board view and the message rate limit.
 
 ## Supabase setup
 
-See [SUPABASE_SETUP.md](SUPABASE_SETUP.md). In short: create a project, run both migrations, set the two public env vars, create the first admin, apply for real accounts, then verify row level security with a non-admin account. Only the URL and publishable key are used here; never add a service-role key to this repo.
+See [SUPABASE_SETUP.md](SUPABASE_SETUP.md). The owner has connected a Lovable Cloud database; this checkout has no `.env`, so nothing was verified against it here. Pick one migration path (never both on one database), set the two public env vars, create the first admin through the SQL in the setup guide, then verify row level security with a non-admin account. Only the URL and publishable key are used here; never add a service-role key to this repo.
 
 ## Deployment
 

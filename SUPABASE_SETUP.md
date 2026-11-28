@@ -1,19 +1,23 @@
 # Supabase setup
 
-This is a checklist for the owner. Nothing here has been run against a real Supabase project yet. Do not use the development demo for real member data.
+This is a checklist for the owner. The owner reports that the Lovable Cloud database is connected and the portal tables were created there; that connection has not been verified from this local checkout. Do not use the development demo for real member data.
 
 ## 1. Create the project
 
 Create a Supabase project and enable email sign-in in **Authentication → Providers → Email**. Confirmation emails are fine: the portal's request-access flow returns "check your email" when a session is not created immediately.
 
-## 2. Run the migrations in the SQL editor
+## 2. Migrations — pick ONE database path
 
-Run these in order, in **SQL Editor → New query**:
+Both paths create the same schema: roles live in `public.user_roles`, not in `profiles`.
 
-1. `supabase/migrations/20261128000000_portal.sql` — tables, row level security, the `public_board` view, RPCs, and the trigger that creates a `pending` member profile for every new auth user.
-2. `supabase/migrations/20261128010000_message_rate_limit.sql` — limits the directors' inbox to 3 messages per sender per 5 minutes.
+**A. Connected Lovable Cloud (current setup).** The owner reports that `drizzle/migrations/0000_connect_secure_club_portal.sql` was applied to that database. Do not re-run it on the live database, and do not also run the `supabase/migrations/` files there — the tables already exist.
 
-Both are safe to paste and run once. The first one ends with a commented-out first-admin statement; do **not** run that yet.
+**B. A separate/plain Supabase project.** Run these in order in **SQL Editor → New query**:
+
+1. `supabase/migrations/20261128000000_portal.sql` — tables, row level security, the `public_board` view, RPCs, the message rate limit, and the trigger that creates a `pending` member profile for every new auth user.
+2. `supabase/migrations/20261128010000_message_rate_limit.sql` — optional idempotent re-application of the 3-messages-per-5-minutes limit.
+
+The first file ends with a commented-out first-admin statement; do **not** run that yet.
 
 ## 3. Set the public keys
 
@@ -30,13 +34,17 @@ If a portal says "Portal not connected", these two variables are missing or the 
 
 ## 4. Create the first admin
 
-1. Sign up through the site's **Request access** form with your own email. This creates an `auth.users` row and, via the trigger, a `profiles` row with `role = member`, `status = pending`.
-2. In the Supabase SQL editor, run the final statement from `20261128000000_portal.sql`, replacing the placeholder:
+1. Sign up through the site's **Request access** form with your own email. This creates an `auth.users` row and, via the trigger, a `profiles` row with `status = pending` and a `user_roles` row with `role = member`.
+2. In the SQL editor, run this, replacing the placeholder:
 
 ```sql
 update public.profiles
-set role = 'admin', status = 'approved', rank_title = 'President'
+set status = 'approved', rank_title = 'President'
 where id = (select id from auth.users where email = 'YOUR_EMAIL');
+
+insert into public.user_roles (user_id, role)
+values ((select id from auth.users where email = 'YOUR_EMAIL'), 'admin')
+on conflict (user_id) do update set role = 'admin';
 ```
 
 3. Sign in again and open `/portal/admin`. Approve real sign-ups from **Sign-up approvals**; set roles, ranks and the public-board opt-in from **People and ranks**.

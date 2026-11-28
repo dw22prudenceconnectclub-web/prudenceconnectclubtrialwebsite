@@ -6,7 +6,13 @@ import { siteHead } from "@/components/site/page";
 
 export const Route = createFileRoute("/portal/admin")({
   head: () => ({
-    meta: [...siteHead("President / Admin Portal", "Review club membership requests and manage approved roles, ranks and board visibility.").meta, { name: "robots", content: "noindex" }],
+    meta: [
+      ...siteHead(
+        "President / Admin Portal",
+        "Review club membership requests and manage approved roles, ranks and board visibility.",
+      ).meta,
+      { name: "robots", content: "noindex" },
+    ],
   }),
   component: AdminPortal,
 });

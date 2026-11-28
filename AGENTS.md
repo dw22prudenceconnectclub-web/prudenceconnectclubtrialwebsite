@@ -14,7 +14,7 @@ TanStack Start + TanStack Router (file routes), React 19, Tailwind 4, shadcn/Rad
 - Known env problems: the repo sits inside OneDrive, so `vite build` can fail with `EBUSY` while copying into `.output` (not a code error; move repo out of OneDrive or exclude `.output`/`node_modules`). Windows CRLF vs Prettier LF causes `Delete ␍` lint errors: add `.gitattributes` with `* text=auto eol=lf` and run prettier.
 
 ## Hard rules (decided by the owner)
-- **No Lovable and no AI features on the site** (no Vercel AI Gateway, no chatbot). Event questions go to the directors' inbox instead. (Owner now plans to hand the Supabase sign-in work to Lovable later and "refurbish" it; until then do not re-add Lovable files or tooling.)
+- **No AI features on the site** (no Vercel AI Gateway, no chatbot). Event questions go to the directors' inbox instead. The owner used Lovable in Nov 2026 to connect the hosted backend and deployment adapter, so Lovable build tooling is now present; do not reintroduce it without a reason, and never add Lovable/AI chatbot features to the public site.
 - The public site must not claim anything unconfirmed: no invented partners, times, venues, fees or testimonials. See `PLACEHOLDERS.md`.
 - Never show a success state for data that was not actually sent or saved.
 - Members are mostly **minors**. Store only name and grade (owner confirmed). **No profile photos** until the school/advisor approves and consent is handled (the whiteboard lists "Profile Pic": this conflicts, so ask before building it). Public pages show name + rank only, never grade/email, and only for people an admin explicitly opted in.
@@ -32,17 +32,18 @@ TanStack Start + TanStack Router (file routes), React 19, Tailwind 4, shadcn/Rad
 - Registration is for Prudence School (Dwarka 22) students only, as **external members**, and **must be approved by an admin**.
 
 ## Code map
-- `src/routes/`: `index.tsx` (single-page public site today), `login.tsx` (sign in / request access), `portal.index.tsx` (redirects by role), `portal.member.tsx`, `portal.director.tsx`, `portal.admin.tsx`, `__root.tsx` (wraps `AuthProvider`).
+- `src/routes/`: public file routes (`index`, `about`, `events`, `collabs`, `media`, `board`, `join`, `help`), `login.tsx` (sign in / request access), `portal.index.tsx` (redirects by role), `portal.member.tsx`, `portal.director.tsx`, `portal.admin.tsx`, `__root.tsx` (wraps `AuthProvider`).
 - `src/components/site/`: `chrome.tsx`, `sections.tsx` (all public sections), `participate.tsx` (join form, still a labelled preview until `participation.endpoint` is set), `event-actions.tsx` (calendar export + "Ask the directors").
 - `src/components/portal/`: `ui.tsx` (`PortalGate` access check, `PortalShell`, `Panel`, helpers), `member.tsx` (profile, announcements, duties, attendance, message directors).
 - `src/lib/`: `portal-types.ts` (roles, `canAccess`, labels), `portal-api.ts` (ALL backend calls; UI must go through this), `supabase.ts`, `calendar.ts`, `interact-sheet.ts`. `src/hooks/`: `use-auth.tsx`, `use-load.ts` (`useLoad`, `useAction`).
 - `src/data/club.ts`: public content (events, board, media, links). Sections with no data stay hidden. `src/data/portal.ts`: event helpers + attendance CSV.
-- `supabase/migrations/20261128000000_portal.sql`: full schema + RLS. Tables: profiles, announcements, duties, attendance, messages; view `public_board`; RPCs `set_duty_status`, `reply_to_message`, `admin_update_profile`. New sign-ups are always `member` + `pending`; role/status change only via admin RPC. First admin is created by running the SQL comment at the bottom of the migration.
+- Backend schema paths: `drizzle/migrations/0000_connect_secure_club_portal.sql` was applied to the owner's connected Lovable Cloud database; `supabase/migrations/*` is the aligned plain-Supabase alternative. Both use `profiles` + `user_roles` (role is NOT a column on profiles), RLS, `public_board`, RPCs `set_duty_status`, `reply_to_message`, `admin_update_profile`, and a 3-per-5-min message limit. New sign-ups are always `member` + `pending`; role/status change only via admin RPC. First-admin SQL is in `SUPABASE_SETUP.md`. Never run both paths on the same database.
 
 ## Status
-Done: formal redesign; Lovable removed; participate wording; calendar export; sign-in + request access; role-gated portals; full member, director and admin portals; schema/RLS + message rate-limit migrations; split public routes; dev-only demo backend; rank-based public board; help page; date-derived event status.
-Checks at last run (2026-11-28): `npm test` 39/39, `npx tsc --noEmit` clean, `npx eslint src` 0 errors (12 existing fast-refresh warnings), `npm run build` succeeds. Verified the production bundle contains no `portal-api.demo` chunk; the dev server serves it behind `import.meta.env.DEV`.
-Still owner-only / not verified: nothing has been run against a real Supabase project or viewed in a real browser. Real board/media/social/contact details and the participation endpoint remain TODO in `PLACEHOLDERS.md`. Event dates in `club.ts` are assumed (Oct–Nov 2026); status is now derived from today after mount.
+Done: formal redesign; participate wording; calendar export; sign-in + request access with registration enabled; role-gated member/director/admin portals; split public routes; dev-only demo backend; rank-based public board; help page; date-derived event status; hosted backend connection and deployment adapter added by the owner through Lovable; aligned `user_roles` schema in both migration paths.
+Checks after reconciling the Lovable commits (2026-11-28): `npx tsc --noEmit` clean, `npx eslint src` 0 errors (12 existing fast-refresh warnings), `npm run build` succeeds with no `portal-api.demo` chunk or demo account strings. `npm test` 39/39.
+Owner-confirmed: consent approved for student registration (2026-11-28); name and grade only, no profile photos. Not independently verified: school/advisor sign-off, the live Lovable Cloud connection, RLS with a non-admin account, and any real-browser pass.
+Still TODO in `PLACEHOLDERS.md`: board/media/social/contact details, event times/venues, participation endpoint, Supabase keys in this checkout. Event dates in `club.ts` are assumed (Oct–Nov 2026); status is derived from today after mount.
 
 ## Task list (finish UI first, then backend)
 1. **Dev demo mode** so portals can be built and viewed without Supabase: a dev-only mock behind `import.meta.env.DEV` + a flag, implementing the same functions as `portal-api.ts`. Must never ship in production builds. Without this, `PortalGate` shows "Portal not connected".
@@ -53,9 +54,9 @@ Still owner-only / not verified: nothing has been run against a real Supabase pr
 6. Help page and contact details: needs real advisor/contact info from the owner (none stored yet).
 7. Mobile + keyboard/a11y pass; reduce empty space; consistent glassmorphism.
 8. Replace placeholders listed in `PLACEHOLDERS.md`; add tests for new logic.
-9. Later (Lovable/Supabase): create the project, run the migration, set `.env`, create first admin, verify RLS with a non-admin account, add rate limiting for messages.
+9. Hosted backend: create/connect the project, apply one migration path, set `.env`, create the first admin, verify RLS with a non-admin account, keep the message rate limit applied. The owner has connected the database and applied the Drizzle migration; local verification is still outstanding.
 
-List status: 1–5 and 7 are implemented; 6 and 9 need owner-only data or a real Supabase project (see `SUPABASE_SETUP.md` and `PLACEHOLDERS.md`); tests for the new logic were added under item 8.
+List status: 1–5, 7 and 8 are implemented; the registration/consent part of 6 is done but contact details are still missing; item 9 is connected but needs first-admin confirmation and a non-admin RLS check. See `SUPABASE_SETUP.md` and `PLACEHOLDERS.md`.
 
 ## Working style the owner wants
 Direct, evidence-based, flag assumptions and security issues, challenge weak reasoning, no fluff, no invented facts or links. Prefer shipping over planning, but keep it correct. Say what you verified versus assumed.
