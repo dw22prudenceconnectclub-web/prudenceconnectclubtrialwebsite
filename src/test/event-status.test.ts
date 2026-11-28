@@ -2,14 +2,17 @@ import { describe, expect, it } from "vitest";
 import {
   awards,
   boardTiers,
+  calendarDays,
   eventDisplayStatus,
   eventStatus,
   events,
   filterEvents,
   groupBoard,
   groupPublicBoard,
+  monthHeading,
   monthlyReports,
   searchEvents,
+  shiftMonth,
   upcomingEvents,
   type ClubEvent,
 } from "@/data/club";
@@ -79,6 +82,22 @@ describe("public event browser", () => {
 
   it("keeps the awards roll empty until the secretary records real recipients", () => {
     expect(awards).toHaveLength(0);
+  });
+});
+
+describe("month calendar", () => {
+  it("lays out whole Monday-first weeks around the month", () => {
+    const days = calendarDays("2026-11");
+    expect(days[0]).toMatchObject({ date: "2026-10-26", day: 26, inMonth: false });
+    expect(days[days.length - 1]).toMatchObject({ date: "2026-12-06", day: 6, inMonth: false });
+    expect(days.filter((day) => day.inMonth)).toHaveLength(30);
+    expect(new Set(days.map((day) => day.date)).size).toBe(days.length);
+  });
+
+  it("moves across year boundaries and labels months", () => {
+    expect(shiftMonth("2026-12", 1)).toBe("2027-01");
+    expect(shiftMonth("2026-01", -1)).toBe("2025-12");
+    expect(monthHeading("2026-11")).toBe("November 2026");
   });
 });
 

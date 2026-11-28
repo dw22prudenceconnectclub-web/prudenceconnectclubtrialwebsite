@@ -121,6 +121,47 @@ export function searchEvents(query: string, category: Category = "All events", t
   });
 }
 
+/**
+ * Calendar helpers. All dates are handled as UTC calendar dates so the grid never shifts with the
+ * visitor's timezone or daylight saving. No event is invented to fill a cell.
+ */
+export type CalendarDay = { date: string; day: number; inMonth: boolean };
+
+export function monthKeyOf(date: string) {
+  return date.slice(0, 7);
+}
+
+function monthNumbers(month: string) {
+  return { year: Number(month.slice(0, 4)), value: Number(month.slice(5, 7)) };
+}
+
+export function shiftMonth(month: string, delta: number) {
+  const { year, value } = monthNumbers(month);
+  return new Date(Date.UTC(year, value - 1 + delta, 1)).toISOString().slice(0, 7);
+}
+
+export function monthHeading(month: string) {
+  return new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** Whole Monday-to-Sunday weeks covering the month, padded with neighbouring days. */
+export function calendarDays(month: string): CalendarDay[] {
+  const { year, value } = monthNumbers(month);
+  const first = new Date(Date.UTC(year, value - 1, 1));
+  const leading = (first.getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(year, value, 0)).getUTCDate();
+  const cells = Math.ceil((leading + daysInMonth) / 7) * 7;
+  const start = first.getTime() - leading * 86_400_000;
+  return Array.from({ length: cells }, (_, index) => {
+    const date = new Date(start + index * 86_400_000).toISOString().slice(0, 10);
+    return { date, day: Number(date.slice(8)), inMonth: monthKeyOf(date) === month };
+  });
+}
+
 /** Events grouped by the month they were held, newest month first. Derived only from `events`. */
 export type MonthlyReport = {
   key: string;

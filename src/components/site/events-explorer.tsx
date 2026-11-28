@@ -3,8 +3,11 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   CalendarClock,
+  CalendarDays,
   CalendarPlus,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   RotateCcw,
   Search,
@@ -14,12 +17,18 @@ import { Button } from "@/components/ui/button";
 import { AddAllUpcoming, AskDirectors } from "@/components/site/event-actions";
 import { downloadIcs, eventSlug, googleCalendarUrl } from "@/lib/calendar";
 import {
+  calendarDays,
   categories,
   eventDisplayLabels,
   eventDisplayOrder,
   eventDisplayStatus,
+  events,
   formatEventDate,
+  monthHeading,
+  monthKeyOf,
   searchEvents,
+  shiftMonth,
+  type CalendarDay,
   type Category,
   type ClubEvent,
   type EventDisplayStatus,
@@ -28,6 +37,15 @@ import {
 type StatusFilter = "all" | EventDisplayStatus;
 
 const statusOrder: StatusFilter[] = ["all", ...eventDisplayOrder];
+const weekdays = [
+  { short: "Mon", long: "Monday" },
+  { short: "Tue", long: "Tuesday" },
+  { short: "Wed", long: "Wednesday" },
+  { short: "Thu", long: "Thursday" },
+  { short: "Fri", long: "Friday" },
+  { short: "Sat", long: "Saturday" },
+  { short: "Sun", long: "Sunday" },
+] as const;
 
 function statusIcon(status: EventDisplayStatus) {
   if (status === "completed") return <Check aria-hidden="true" />;
@@ -107,9 +125,41 @@ function EventCard({ event, status }: { event: ClubEvent; status: EventDisplaySt
   );
 }
 
+/** A compact event marker inside a calendar day. The visible title stays in its accessible name. */
+function CalendarEventChip({
+  event,
+  status,
+  onSelect,
+}: {
+  event: ClubEvent;
+  status: EventDisplayStatus;
+  onSelect: () => void;
+}) {
+  const date = formatEventDate(event.date, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  return (
+    <button
+      type="button"
+      className="cal-event"
+      data-status={status}
+      title={`${event.title} — ${date}`}
+      onClick={onSelect}
+      aria-label={`${event.title}, ${eventDisplayLabels[status]}, ${event.category}, ${date}`}
+    >
+      <span className="cal-event-dot" aria-hidden="true" />
+      <span className="cal-event-name">{event.title}</span>
+    </button>
+  );
+}
+
 /**
- * Public event browser: search, category chips and the four status groups. All filtering happens
- * in memory over the same record the rest of the site uses, so nothing is fetched or guessed.
+ * Public event browser: a real month calendar with a selected-day agenda, plus search, category
+ * chips and the four status groups. Everything is derived from the same published event record;
+ * postponed events stay out of dated cells because their next date is not known.
  */
 export function EventsExplorer({
   today = "",
@@ -121,6 +171,10 @@ export function EventsExplorer({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category>("All events");
   const [status, setStatus] = useState<StatusFilter>("all");
+  const [month, setMonth] = useState(() =>
+    monthKeyOf(searchEvents("", "All events", "")[0]?.date ?? "2026-01-01"),
+  );
+  const [pickedDate, setPickedDate] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -168,6 +222,53 @@ export function EventsExplorer({
     );
   }, [inCategory, status, today]);
 
+  /** Only dated events belong in cells. A postponed event keeps its status but loses its cell. */
+  const dated = useMemo(
+    () => visible.filter((event) => event.date && eventDisplayStatus(event, today) !== "postponed"),
+    [visible, today],
+  );
+  const undated = useMemo(
+    () =>
+      visible.filter((event) => !event.date || eventDisplayStatus(event, today) === "postponed"),
+    [visible, today],
+  );
+  const byDate = useMemo(() => {
+    const grouped = new Map<string, ClubEvent[]>();
+    for (const event of dated) {
+      grouped.set(event.date, [...(grouped.get(event.date) ?? []), event]);
+    }
+    for (const list of grouped.values()) list.sort((a, b) => a.title.localeCompare(b.title));
+    return grouped;
+  }, [dated]);
+
+  const days = useMemo(() => calendarDays(month), [month]);
+  const weeks = useMemo(() => {
+    const rows: CalendarDay[][] = [];
+    for (let index = 0; index < days.length; index += 7) rows.push(days.slice(index, index + 7));
+    return rows;
+  }, [days]);
+
+  const monthOptions = useMemo(() => {
+    const keys = [...new Set(events.map((event) => monthKeyOf(event.date)))].sort().reverse();
+    return keys.includes(month) ? keys : [month, ...keys];
+  }, [month]);
+  const todayMonth = today ? monthKeyOf(today) : "";
+  const monthEvents = dated.filter((event) => monthKeyOf(event.date) === month);
+  const firstDateInMonth = monthEvents.map((event) => event.date).sort()[0] ?? "";
+  const selectedDate =
+    pickedDate && byDate.has(pickedDate)
+      ? pickedDate
+      : firstDateInMonth || (todayMonth === month ? today : "");
+  const dayEvents = selectedDate ? (byDate.get(selectedDate) ?? []) : [];
+  const selectedLabel = selectedDate
+    ? formatEventDate(selectedDate, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "";
+
   const categoryCount = (c: Category) =>
     c === "All events" ? inCategory.length : searchEvents(query, c, today).length;
   const filtered = query.trim() !== "" || category !== "All events" || status !== "all";
@@ -175,6 +276,8 @@ export function EventsExplorer({
     setQuery("");
     setCategory("All events");
     setStatus("all");
+    setPickedDate("");
+    setMonth(monthKeyOf(searchEvents("", "All events", "")[0]?.date ?? "2026-01-01"));
   };
 
   return (
@@ -257,13 +360,8 @@ export function EventsExplorer({
 
         <div className="ev-result-line" aria-live="polite">
           <span>
-            {visible.length} {visible.length === 1 ? "event" : "events"}
-            {query.trim() && (
-              <>
-                {" "}
-                for <strong>“{query.trim()}”</strong>
-              </>
-            )}
+            {visible.length} {visible.length === 1 ? "event" : "events"} in the record ·{" "}
+            {monthEvents.length} in {monthHeading(month)}
           </span>
           {filtered && (
             <button type="button" className="ev-reset" onClick={reset}>
@@ -272,26 +370,202 @@ export function EventsExplorer({
           )}
         </div>
 
-        <div className="ev-grid">
-          {visible.length === 0 ? (
-            <div className="ev-empty">
-              <p>{emptyCopy[status]}</p>
-              {filtered && (
-                <Button variant="outline" size="sm" onClick={reset}>
-                  Show all events
-                </Button>
+        <div className="cal-layout">
+          <div className="cal-panel tile">
+            <div className="cal-top">
+              <div>
+                <span className="tile-label">Calendar</span>
+                <h3 className="cal-month-title">{monthHeading(month)}</h3>
+                <p className="cal-sub">
+                  {monthEvents.length === 0
+                    ? "No published events in this month."
+                    : `${monthEvents.length} ${monthEvents.length === 1 ? "event" : "events"} on the calendar.`}
+                </p>
+              </div>
+              <div className="cal-controls">
+                <label className="cal-jump">
+                  <CalendarDays aria-hidden="true" />
+                  <span className="sr-only">Jump to month</span>
+                  <select value={month} onChange={(event) => setMonth(event.target.value)}>
+                    {monthOptions.map((key) => (
+                      <option key={key} value={key}>
+                        {monthHeading(key)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {todayMonth && (
+                  <button
+                    type="button"
+                    className="cal-today"
+                    onClick={() => setMonth(todayMonth)}
+                    disabled={month === todayMonth}
+                  >
+                    Today
+                  </button>
+                )}
+                <div className="cal-arrows">
+                  <button
+                    type="button"
+                    aria-label="Previous month"
+                    onClick={() => setMonth((current) => shiftMonth(current, -1))}
+                  >
+                    <ChevronLeft aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next month"
+                    onClick={() => setMonth((current) => shiftMonth(current, 1))}
+                  >
+                    <ChevronRight aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="cal-scroll">
+              <div
+                className="cal-grid"
+                role="grid"
+                aria-label={`${monthHeading(month)} event calendar`}
+              >
+                <div className="cal-weekdays" role="row">
+                  {weekdays.map((day) => (
+                    <div key={day.long} role="columnheader" aria-label={day.long}>
+                      {day.short}
+                    </div>
+                  ))}
+                </div>
+                {weeks.map((week) => (
+                  <div className="cal-week" role="row" key={week[0]?.date ?? week.length}>
+                    {week.map((day) => {
+                      const list = byDate.get(day.date) ?? [];
+                      const isToday = today === day.date;
+                      const isSelected = selectedDate === day.date;
+                      const longDate = formatEventDate(day.date, {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      });
+                      return (
+                        <div
+                          key={day.date}
+                          role="gridcell"
+                          aria-selected={isSelected}
+                          className={[
+                            "cal-day",
+                            day.inMonth ? "" : "is-outside",
+                            isToday ? "is-today" : "",
+                            isSelected ? "is-selected" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
+                        >
+                          <button
+                            type="button"
+                            className="cal-day-btn"
+                            onClick={() => setPickedDate(day.date)}
+                            aria-label={`${longDate}${isToday ? ", Today" : ""}, ${
+                              list.length === 0
+                                ? "no events"
+                                : `${list.length} ${list.length === 1 ? "event" : "events"}`
+                            }`}
+                          >
+                            <span className="cal-day-num">{day.day}</span>
+                          </button>
+                          {isToday && <span className="cal-today-tag">Today</span>}
+                          <div className="cal-day-events">
+                            {list.slice(0, 3).map((event) => (
+                              <CalendarEventChip
+                                key={event.title}
+                                event={event}
+                                status={eventDisplayStatus(event, today)}
+                                onSelect={() => setPickedDate(day.date)}
+                              />
+                            ))}
+                            {list.length > 3 && (
+                              <button
+                                type="button"
+                                className="cal-more"
+                                onClick={() => setPickedDate(day.date)}
+                              >
+                                +{list.length - 3} more
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="cal-legend" aria-label="Calendar key">
+              {eventDisplayOrder.map((key) => (
+                <span key={key}>
+                  <i data-status={key} aria-hidden="true" /> {eventDisplayLabels[key]}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <aside className="cal-detail tile" aria-label="Selected day agenda">
+            <div className="cal-detail-head">
+              <div>
+                <span className="tile-label">Selected day</span>
+                <h3 className="cal-detail-title">{selectedLabel || "Choose a day"}</h3>
+              </div>
+              {dayEvents.length > 0 && (
+                <span className="pill">
+                  {dayEvents.length} {dayEvents.length === 1 ? "event" : "events"}
+                </span>
               )}
             </div>
-          ) : (
-            visible.map((event) => (
-              <EventCard
-                key={event.title}
-                event={event}
-                status={eventDisplayStatus(event, today)}
-              />
-            ))
-          )}
+            {dayEvents.length > 0 ? (
+              <div className="ev-grid cal-detail-grid">
+                {dayEvents.map((event) => (
+                  <EventCard
+                    key={event.title}
+                    event={event}
+                    status={eventDisplayStatus(event, today)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="cal-detail-empty">
+                <CalendarDays aria-hidden="true" />
+                <p>
+                  No published events on this day. Pick a day with a marker, jump to another month,
+                  or clear the filters.
+                </p>
+              </div>
+            )}
+          </aside>
         </div>
+
+        {undated.length > 0 && (
+          <section className="cal-undated tile" aria-labelledby="cal-undated-title">
+            <div className="cal-undated-head">
+              <span className="tile-label">Not on the calendar</span>
+              <h3 id="cal-undated-title">Waiting for a confirmed date</h3>
+              <p>
+                These events are recorded, but the board has not published a final date. They are
+                deliberately not placed in a day cell.
+              </p>
+            </div>
+            <div className="ev-grid cal-detail-grid">
+              {undated.map((event) => (
+                <EventCard
+                  key={event.title}
+                  event={event}
+                  status={eventDisplayStatus(event, today)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="ev-help">
           <AskDirectors />
