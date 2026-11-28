@@ -22,6 +22,7 @@ import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { nextEvent } from "@/data/portal";
 import { listPublishedMedia } from "@/lib/portal-api";
 import { AddAllUpcoming, AskDirectors } from "@/components/site/event-actions";
+import { OrbitMark } from "@/components/site/showcase";
 import { downloadIcs, eventSlug, googleCalendarUrl } from "@/lib/calendar";
 import {
   avenues,
@@ -81,10 +82,17 @@ export function Hero({ today }: { today: string | null }) {
               </a>
             </Button>
           </div>
+          <div className="hero-badges" aria-hidden="true">
+            <span>Interact</span>
+            <span>Rotary 3011</span>
+            <span>Service</span>
+          </div>
         </div>
         <aside className="hero-panel reveal" aria-label="Club at a glance">
           <div className="hero-panel-head">
-            <img src={logo} alt="" width="64" height="64" />
+            <div className="hero-logo-orbit">
+              <OrbitMark compact />
+            </div>
             <div>
               <strong>Prudence Connect Club</strong>
               <span>Interact Club of Prudence School</span>

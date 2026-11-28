@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Award, BadgeCheck, Handshake, HeartHandshake, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,10 +10,18 @@ import { PageEmpty } from "@/components/site/page";
 import { Participate } from "@/components/site/participate";
 import { MonthlyReportsView } from "@/components/site/reports";
 import { Collaborate, Hero, Media, PublicBoardView, Stats } from "@/components/site/sections";
-import { awards, board, recognition } from "@/data/club";
+import {
+  BoardPlaceholder,
+  Marquee,
+  MediaPlaceholder,
+  PhotoFrame,
+  SectionRail,
+} from "@/components/site/showcase";
+import { awards, board, media, recognition } from "@/data/club";
 import { useAuth } from "@/hooks/use-auth";
 import { useLoad } from "@/hooks/use-load";
-import type { PublicSectionId } from "@/lib/site-navigation";
+import { useActiveSection } from "@/hooks/use-site-effects";
+import { publicSectionIds, type PublicSectionId } from "@/lib/site-navigation";
 import { listPublicBoard } from "@/lib/portal-api";
 
 const recognitionIcons = [BadgeCheck, Award, Handshake] as const;
@@ -43,11 +52,18 @@ function ExploreSection() {
           </p>
         </div>
         <div className="home-links">
-          {exploreCards.map((card) => (
-            <a className="home-link" href={`#${card.id}`} key={card.id}>
-              <h2>{card.title}</h2>
-              <p>{card.text}</p>
-            </a>
+          {exploreCards.map((card, index) => (
+            <Fragment key={card.id}>
+              <a className="home-link" href={`#${card.id}`}>
+                <h2>{card.title}</h2>
+                <p>{card.text}</p>
+              </a>
+              {index === 0 && (
+                <Reveal className="photo-tile" delay={80}>
+                  <PhotoFrame />
+                </Reveal>
+              )}
+            </Fragment>
           ))}
         </div>
       </div>
@@ -174,12 +190,7 @@ function MediaSection() {
   return (
     <div id="media" className="anchor-section">
       <Media
-        emptyNote={
-          <PageEmpty>
-            No reels or videos have been published yet. Official links will appear here once they
-            are approved.
-          </PageEmpty>
-        }
+        emptyNote={<MediaPlaceholder items={media.map(({ title, kind }) => ({ title, kind }))} />}
       />
     </div>
   );
@@ -209,14 +220,7 @@ function BoardSection() {
       ) : people.length > 0 ? (
         <PublicBoardView people={people} />
       ) : (
-        !error && (
-          <section className="section" aria-labelledby="board-empty-heading">
-            <PageEmpty>
-              <span id="board-empty-heading">The board has not been published yet.</span> Names
-              appear here only after an administrator approves them.
-            </PageEmpty>
-          </section>
-        )
+        !error && <BoardPlaceholder roles={board.map((person) => person.role)} />
       )}
     </div>
   );
@@ -283,10 +287,13 @@ export function HomePage({
   selectedEvent: string;
   onSelectEvent: (title: string) => void;
 }) {
+  const active = useActiveSection(publicSectionIds);
   return (
     <>
+      <SectionRail active={active} />
       <Hero today={today} />
       <Stats />
+      <Marquee />
       <ExploreSection />
       <AboutSection />
       <EventsSection today={today} />

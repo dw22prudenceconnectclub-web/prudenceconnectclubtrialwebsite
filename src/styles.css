@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./site.css";
 @import "./bento.css";
+@import "./vibrant.css";
 @import "./dash.css";
 @source "../src";
 @custom-variant dark (&:is(.dark *));
