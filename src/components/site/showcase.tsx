@@ -1,4 +1,4 @@
-import { Camera, Lock, Sparkles, UsersRound } from "lucide-react";
+import { Camera, Lock, UsersRound } from "lucide-react";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { Reveal } from "@/components/ui/reveal";
 import { publicSections } from "@/lib/site-navigation";
@@ -77,7 +77,7 @@ export function Marquee() {
       <div className="v-marquee-track">
         {[...phrases, ...phrases, ...phrases, ...phrases].map((phrase, index) => (
           <span key={`${phrase}-${index}`}>
-            <Sparkles /> {phrase}
+            <i className="v-marquee-mark" aria-hidden="true" /> {phrase}
           </span>
         ))}
       </div>

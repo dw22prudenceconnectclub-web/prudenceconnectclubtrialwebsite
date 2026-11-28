@@ -22,7 +22,7 @@ import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { nextEvent } from "@/data/portal";
 import { listPublishedMedia } from "@/lib/portal-api";
 import { AddAllUpcoming, AskDirectors } from "@/components/site/event-actions";
-import { OrbitMark } from "@/components/site/showcase";
+import { OrbitMark, PhotoFrame } from "@/components/site/showcase";
 import { downloadIcs, eventSlug, googleCalendarUrl } from "@/lib/calendar";
 import {
   avenues,
@@ -62,13 +62,13 @@ export function Hero({ today }: { today: string | null }) {
         <div className="reveal">
           <div className="eyebrow">Interact Club · Rotary International District 3011</div>
           <h1 id="hero-heading">
-            Service Above Self.
+            Discover service
             <br />
-            <em>Led by Students.</em>
+            <em>designed for impact.</em>
           </h1>
           <p className="hero-copy">
-            Prudence Connect Club brings together the students of Prudence School, Dwarka, to learn,
-            lead and serve through structured projects, workshops and community action.
+            We bring together the students of Prudence School, Dwarka, to learn, lead and serve
+            through structured projects, workshops and community action.
           </p>
           <div className="hero-actions">
             <Button variant="gold" asChild className="hero-button">
@@ -83,12 +83,13 @@ export function Hero({ today }: { today: string | null }) {
             </Button>
           </div>
           <div className="hero-badges" aria-hidden="true">
-            <span>Interact</span>
+            <span>Service Above Self</span>
+            <span>Led by Students</span>
             <span>Rotary 3011</span>
-            <span>Service</span>
           </div>
         </div>
         <aside className="hero-panel reveal" aria-label="Club at a glance">
+          <PhotoFrame />
           <div className="hero-panel-head">
             <div className="hero-logo-orbit">
               <OrbitMark compact />

@@ -26,16 +26,37 @@ import { listPublicBoard } from "@/lib/portal-api";
 
 const recognitionIcons = [BadgeCheck, Award, Handshake] as const;
 
-const exploreCards: { id: PublicSectionId; title: string; text: string }[] = [
+const exploreCards: { id: PublicSectionId; label: string; title: string; text: string }[] = [
   {
     id: "about",
+    label: "The club",
     title: "About the club",
     text: "Our Avenues of Service and the Rotary partnership behind the club.",
   },
-  { id: "events", title: "Events", text: "Every published project, workshop and initiative." },
-  { id: "collaborate", title: "Collaborate", text: "The partners we welcome and how to reach us." },
-  { id: "participate", title: "Participate", text: "Register your interest in an upcoming event." },
-  { id: "help", title: "Help", text: "Answers to common questions and how to ask us more." },
+  {
+    id: "events",
+    label: "Programme",
+    title: "Events",
+    text: "Every published project, workshop and initiative.",
+  },
+  {
+    id: "collaborate",
+    label: "Partners",
+    title: "Collaborate",
+    text: "The partners we welcome and how to reach us.",
+  },
+  {
+    id: "participate",
+    label: "Take action",
+    title: "Participate",
+    text: "Register your interest in an upcoming event.",
+  },
+  {
+    id: "help",
+    label: "Support",
+    title: "Help",
+    text: "Answers to common questions and how to ask us more.",
+  },
 ];
 
 function ExploreSection() {
@@ -45,16 +66,17 @@ function ExploreSection() {
         <div className="section-heading reveal">
           <div>
             <div className="eyebrow">Explore</div>
-            <h2 id="explore-heading">Everything in one place.</h2>
+            <h2 id="explore-heading">Every way to serve, in one place.</h2>
           </div>
           <p className="section-intro">
-            Scroll through the club’s work, or use the navigation to jump straight to a section.
+            Follow the club’s work, or jump straight to the part that matters to you.
           </p>
         </div>
         <div className="home-links">
           {exploreCards.map((card, index) => (
             <Fragment key={card.id}>
               <a className="home-link" href={`#${card.id}`}>
+                <span className="home-link-label">{card.label}</span>
                 <h2>{card.title}</h2>
                 <p>{card.text}</p>
               </a>
