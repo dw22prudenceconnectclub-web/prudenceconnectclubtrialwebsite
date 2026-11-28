@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "./site.css";
+@import "./bento.css";
 @source "../src";
 @custom-variant dark (&:is(.dark *));
 @theme inline {

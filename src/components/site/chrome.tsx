@@ -4,7 +4,7 @@ import { ArrowRight, Instagram, Menu, X, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { board, media, socialLinks } from "@/data/club";
-import { useScrollProgress } from "@/hooks/use-site-effects";
+import { useScrollProgress, useTileReveal } from "@/hooks/use-site-effects";
 import { useDemoMode } from "@/hooks/use-demo-mode";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -178,8 +178,15 @@ export function SiteFooter({ items }: { items: NavItem[] }) {
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { progress, pastHero } = useScrollProgress();
   const demo = useDemoMode();
+  const { pathname } = useLocation();
+  useTileReveal(pathname);
   return (
     <>
+      <div className="ambient" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
       {demo && (
         <div role="status" className="demo-banner">
           Development demo — sample data only, not real club records.

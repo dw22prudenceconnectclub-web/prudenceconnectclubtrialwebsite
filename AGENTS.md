@@ -68,3 +68,8 @@ Direct, evidence-based, flag assumptions and security issues, challenge weak rea
 - The site slides up over the splash as you scroll. The header appears once the splash is mostly scrolled past.
 - Fixed: shadow smudge on the splash footer, and the hero top line hidden under the header on phones.
 - Still empty in `src/data/club.ts`: contact details, board names and real media.
+
+## Glass + bento layer (browser-checked 2026-11-28)
+- `src/bento.css` (imported after `site.css`) gives every public tile a glass surface and lays out home (6-column bento), events (upcoming full width, completed in pairs), collabs, board and help.
+- Scroll motion: drifting backdrop blobs (`.ambient`, added in `SiteLayout`) and tiles that rise in via CSS `animation-timeline: view()`. `useTileReveal` in `use-site-effects.ts` is the fallback for browsers without it. If you add a new tile class, add it to the selector lists in `bento.css` and to `TILE_SELECTOR`.
+- Checked at 1440px and 390px, light and dark: no horizontal overflow, no overlapping tiles. The portals were not changed.

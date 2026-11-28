@@ -37,6 +37,51 @@ export function useScrollProgress() {
   return state;
 }
 
+/** Matches the tiles that animate in (see bento.css). */
+const TILE_SELECTOR =
+  ".stats-card .stat, .home-link, .event-card, .collab-card, .faq-list article, .help-aside, .about-copy, .avenues, .board-tier, .filter-row, .media-tile, .join-form";
+
+/**
+ * Fallback for browsers without scroll-driven CSS animation: tiles fade in as they scroll into view.
+ * Where the CSS version is supported this does nothing.
+ */
+export function useTileReveal(routeKey: string) {
+  useEffect(() => {
+    if (CSS.supports("animation-timeline: view()")) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = document.documentElement;
+    root.dataset["tiles"] = "io";
+    const seen = new WeakSet<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-in");
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+    const watch = () =>
+      document.querySelectorAll(TILE_SELECTOR).forEach((el) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        observer.observe(el);
+      });
+    watch();
+    const mutations = new MutationObserver(watch);
+    mutations.observe(document.getElementById("main") ?? document.body, {
+      childList: true,
+      subtree: true,
+    });
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+      delete root.dataset["tiles"];
+    };
+  }, [routeKey]);
+}
+
 /** The id of the section currently crossing the middle of the viewport. */
 export function useActiveSection(ids: readonly string[]) {
   const key = ids.join("|");
