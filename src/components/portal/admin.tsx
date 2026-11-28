@@ -202,7 +202,9 @@ export function PeoplePanel() {
                 <th>Status</th>
                 <th>Rank</th>
                 <th>Public board</th>
-                <th />
+                <th>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>

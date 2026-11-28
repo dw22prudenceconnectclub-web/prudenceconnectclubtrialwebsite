@@ -325,7 +325,10 @@ export function AttendancePanel() {
               </thead>
               <tbody>
                 {data.map((r) => (
-                  <tr key={`${r.event_title}${r.event_date}`} className="border-t border-border">
+                  <tr
+                    key={`${r.event_title}|${r.event_date}|${r.member_id}`}
+                    className="border-t border-border"
+                  >
                     <td className="py-2">{r.event_title}</td>
                     <td>{formatDay(r.event_date)}</td>
                     <td className="capitalize">{r.status}</td>

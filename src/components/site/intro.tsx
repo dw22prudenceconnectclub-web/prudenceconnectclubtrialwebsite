@@ -95,6 +95,9 @@ export function IntroSplash() {
       </div>
       <div className="intro-foot">
         <span>Service Above Self</span>
+        <div className="intro-progress" aria-hidden="true">
+          <span />
+        </div>
         <a className="intro-cue" href="#home-content" onClick={enter}>
           Scroll to enter <ArrowDown aria-hidden="true" />
         </a>

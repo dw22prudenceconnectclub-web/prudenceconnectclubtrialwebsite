@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  awards,
   boardTiers,
+  eventDisplayStatus,
   eventStatus,
   events,
   filterEvents,
   groupBoard,
   groupPublicBoard,
+  monthlyReports,
+  searchEvents,
   upcomingEvents,
   type ClubEvent,
 } from "@/data/club";
@@ -47,6 +51,34 @@ describe("date-derived event status", () => {
     expect(completedEvents("2026-11-28")).toHaveLength(events.length);
     expect(nextEvent("2026-11-27")?.title).toBe("Quiz O Mania");
     expect(nextEvent("2026-11-28")).toBeNull();
+  });
+});
+
+describe("public event browser", () => {
+  it("shows planned, tentative, postponed and completed events distinctly", () => {
+    expect(eventDisplayStatus(quiz, "2026-11-27")).toBe("upcoming");
+    expect(eventDisplayStatus({ ...quiz, tentative: true }, "2026-11-27")).toBe("pending");
+    expect(eventDisplayStatus({ ...quiz, postponed: true }, "2026-11-27")).toBe("postponed");
+    expect(eventDisplayStatus(quiz, "2026-11-28")).toBe("completed");
+  });
+
+  it("searches by title, category and date without changing the record", () => {
+    expect(searchEvents("quiz", "All events", "2026-11-27").map((e) => e.title)).toContain(
+      "Quiz O Mania",
+    );
+    expect(searchEvents("webinar", "Webinar", "2026-11-28").length).toBeGreaterThan(0);
+    expect(searchEvents("27 November 2026", "All events", "2026-11-27")).toHaveLength(1);
+    expect(events).toHaveLength(13);
+  });
+
+  it("builds monthly reports only from completed events", () => {
+    const reports = monthlyReports("2026-11-28");
+    expect(reports[0]?.key).toBe("2026-11");
+    expect(reports.reduce((sum, report) => sum + report.events.length, 0)).toBe(events.length);
+  });
+
+  it("keeps the awards roll empty until the secretary records real recipients", () => {
+    expect(awards).toHaveLength(0);
   });
 });
 

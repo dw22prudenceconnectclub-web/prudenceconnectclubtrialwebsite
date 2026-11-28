@@ -114,17 +114,20 @@ export function PortalShell({
   const reachable = (Object.keys(portalPaths) as Portal[]).filter(
     (p) => profile && canAccess(profile.role, p),
   );
+  const initials = (profile?.full_name || "PCC")
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase();
+
   return (
-    <div className="portal-bg min-h-screen text-foreground">
+    <div className="portal-shell">
       {demo && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center justify-center gap-3 bg-primary px-4 py-2 text-center text-xs text-primary-foreground"
-        >
+        <div role="status" className="portal-demo">
           <span>Development demo — sample data only, not real club records.</span>
           <button
             type="button"
-            className="underline underline-offset-2"
             onClick={() => {
               void resetDemoData().then(() => window.location.reload());
             }}
@@ -133,55 +136,67 @@ export function PortalShell({
           </button>
         </div>
       )}
-      <header className="glass-bar sticky top-0 z-20">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
-          <Link to="/" className="flex items-center gap-2">
-            <img
-              src={logo}
-              alt="Prudence Connect Club"
-              width="36"
-              height="36"
-              className="rounded-full"
-            />
-            <span className="font-display text-sm tracking-wide">Connect Club</span>
+      <div className="portal-layout">
+        <aside className="portal-sidebar">
+          <Link to="/" className="portal-brand">
+            <img src={logo} alt="" width="44" height="44" />
+            <span>
+              <strong>Connect Club</strong>
+              <small>Member portal</small>
+            </span>
           </Link>
-          <nav aria-label="Portal navigation" className="flex flex-wrap gap-1">
-            {reachable.map((p) => (
-              <Link
-                key={p}
-                to={portalPaths[p]}
-                className={`rounded-md px-3 py-1.5 text-sm ${p === portal ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-              >
-                {portalLabels[p]}
-              </Link>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-3 text-right text-xs">
-            <div>
-              <div className="font-medium">{profile?.full_name}</div>
-              <div className="text-muted-foreground">
-                {profile ? profile.rank_title || roleLabels[profile.role] : ""}
-              </div>
+
+          <div className="portal-side-group">
+            <span className="tile-label">Your portals</span>
+            <nav className="portal-nav" aria-label="Portal navigation">
+              {reachable.map((p) => (
+                <Link key={p} to={portalPaths[p]} aria-current={p === portal ? "page" : undefined}>
+                  <span className="portal-nav-dot" aria-hidden="true" />
+                  {portalLabels[p]}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {sections.length > 0 && (
+            <div className="portal-side-group">
+              <span className="tile-label">On this page</span>
+              <nav className="portal-jump" aria-label="Jump to a section">
+                {sections.map((name) => (
+                  <a key={name} href={`#${slug(name)}`}>
+                    {name}
+                  </a>
+                ))}
+              </nav>
             </div>
-            <Button size="sm" variant="outline" onClick={() => void leave()}>
+          )}
+
+          <div className="portal-side-foot">
+            <div className="portal-avatar" aria-hidden="true">
+              {initials}
+            </div>
+            <div>
+              <strong>{profile?.full_name || "Club member"}</strong>
+              <small>{profile ? profile.rank_title || roleLabels[profile.role] : ""}</small>
+            </div>
+          </div>
+        </aside>
+
+        <div className="portal-main">
+          <header className="portal-topbar">
+            <div>
+              <span className="tile-label">Club portal</span>
+              <h1>{title}</h1>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => void leave()}>
               <LogOut /> Sign out
             </Button>
-          </div>
+          </header>
+          <main className="portal-content">
+            <div className="dash">{children}</div>
+          </main>
         </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <h1 className="font-display text-3xl">{title}</h1>
-        {sections.length > 0 && (
-          <nav aria-label="Jump to a section" className="mt-4 flex flex-wrap gap-2">
-            {sections.map((name) => (
-              <a key={name} href={`#${slug(name)}`} className="chip-glass">
-                {name}
-              </a>
-            ))}
-          </nav>
-        )}
-        <div className="mt-6 grid gap-5">{children}</div>
-      </main>
+      </div>
     </div>
   );
 }
@@ -196,10 +211,14 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section id={slug(title)} className="glass-card scroll-mt-24 p-5 sm:p-6">
-      <h2 className="font-display text-lg">{title}</h2>
-      {note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}
-      <div className="mt-4">{children}</div>
+    <section id={slug(title)} className="tile panel scroll-mt-24">
+      <div className="tile-head">
+        <div>
+          <h2 className="tile-title">{title}</h2>
+          {note && <p className="tile-sub">{note}</p>}
+        </div>
+      </div>
+      {children}
     </section>
   );
 }

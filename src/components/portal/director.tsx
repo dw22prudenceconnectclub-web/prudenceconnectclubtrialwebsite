@@ -115,11 +115,16 @@ export function InboxPanel() {
 export function AttendancePanel() {
   const today = useToday();
   const { data: sessions } = useLoad(listSessions, []);
+  // A completed public event can also exist as a session. Keep one attendance row per event/date.
   const options = [
-    ...completedEvents(today ?? "").map((event) => ({ title: event.title, date: event.date })),
-    ...sessions
-      .filter((s) => s.status !== "cancelled" && s.status !== "postponed")
-      .map((s) => ({ title: s.title, date: s.session_date })),
+    ...new Map(
+      [
+        ...completedEvents(today ?? "").map((event) => ({ title: event.title, date: event.date })),
+        ...sessions
+          .filter((s) => s.status !== "cancelled" && s.status !== "postponed")
+          .map((s) => ({ title: s.title, date: s.session_date })),
+      ].map((event) => [`${event.title}|${event.date}`, event]),
+    ).values(),
   ];
   const [choice, setChoice] = useState("");
   const selected = options.find((event) => `${event.title}|${event.date}` === choice) ?? null;

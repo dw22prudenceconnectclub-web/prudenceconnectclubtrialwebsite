@@ -4,17 +4,28 @@ import { ArrowRight, Instagram, Menu, X, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { board, media, socialLinks } from "@/data/club";
-import { useScrollProgress, useTileReveal } from "@/hooks/use-site-effects";
+import { useScrollProgress } from "@/hooks/use-site-effects";
 import { useDemoMode } from "@/hooks/use-demo-mode";
 import { useAuth } from "@/hooks/use-auth";
 
-export type SitePath = "/about" | "/events" | "/collabs" | "/media" | "/board" | "/join" | "/help";
+export type SitePath =
+  | "/about"
+  | "/events"
+  | "/reports"
+  | "/awards"
+  | "/collabs"
+  | "/media"
+  | "/board"
+  | "/join"
+  | "/help";
 export type NavItem = { to: SitePath; label: string };
 
 /** Sections with no approved content stay out of the navigation until data is added. */
 export const publicNavItems: NavItem[] = [
   { to: "/about", label: "About" },
   { to: "/events", label: "Events" },
+  { to: "/reports", label: "Reports" },
+  { to: "/awards", label: "Awards" },
   { to: "/collabs", label: "Collaborate" },
   { to: "/media" as const, label: "Media" },
   ...(board.some((person) => person.name) ? [{ to: "/board" as const, label: "Board" }] : []),
@@ -24,8 +35,8 @@ export const publicNavItems: NavItem[] = [
 
 export function Brand() {
   return (
-    <Link className="brand" to="/" aria-label="Prudence Connect Club home">
-      <img src={logo} alt="Prudence Connect Club logo" width="52" height="52" />
+    <Link className="brand" to="/">
+      <img src={logo} alt="" width="52" height="52" />
       <div>
         <div className="brand-name">Prudence Connect Club</div>
         <div className="brand-sub">Interact · District 3011</div>
@@ -178,8 +189,6 @@ export function SiteFooter({ items }: { items: NavItem[] }) {
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { progress, pastHero } = useScrollProgress();
   const demo = useDemoMode();
-  const { pathname } = useLocation();
-  useTileReveal(pathname);
   return (
     <>
       <div className="ambient" aria-hidden="true">

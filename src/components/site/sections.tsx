@@ -95,7 +95,7 @@ export function Hero({ today }: { today: string | null }) {
             <li>Rotary International District 3011</li>
             <li>Prudence School, Dwarka Sector 22, New Delhi</li>
           </ul>
-          {next && (
+          {next ? (
             <div className="next-event">
               <span className={`next-label ${next.date === today ? "is-today" : ""}`}>
                 {next.date === today ? "Today" : "Next event"}
@@ -111,7 +111,29 @@ export function Hero({ today }: { today: string | null }) {
                 </Link>
               </Button>
             </div>
+          ) : (
+            <div className="next-event next-event--empty">
+              <span className="next-label">Nothing scheduled</span>
+              <h2>More is on the way.</h2>
+              <p>
+                No confirmed date has been published yet. Browse the record of what the club has
+                already run.
+              </p>
+              <Button variant="gold" asChild>
+                <Link to="/events">
+                  See all events <ArrowRight />
+                </Link>
+              </Button>
+            </div>
           )}
+          <div className="hero-shortcuts">
+            <Link to="/reports">
+              Monthly reports <ArrowRight size={14} />
+            </Link>
+            <Link to="/awards">
+              Awards &amp; certificates <ArrowRight size={14} />
+            </Link>
+          </div>
         </aside>
       </div>
       <a className="hero-bottom" href="#impact">
@@ -148,8 +170,9 @@ function Counter({ value }: { value: number }) {
     };
   }, [value]);
   return (
-    <span className="stat-number" ref={ref} aria-label={String(value)}>
+    <span className="stat-number" ref={ref}>
       <span aria-hidden="true">{count}</span>
+      <span className="sr-only">{value}</span>
     </span>
   );
 }

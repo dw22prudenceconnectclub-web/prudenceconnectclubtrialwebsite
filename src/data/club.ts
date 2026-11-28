@@ -15,11 +15,17 @@ export const categories = [
 ] as const;
 export type Category = (typeof categories)[number];
 export type EventStatus = "completed" | "pending";
+/** What the public events page groups by. `postponed` and `pending` are explicit, never inferred. */
+export type EventDisplayStatus = "upcoming" | "pending" | "postponed" | "completed";
 export type ClubEvent = {
   title: string;
   date: string;
   category: Exclude<Category, "All events">;
   status: EventStatus;
+  /** Set when the club has announced a new date or is still deciding one. */
+  postponed?: boolean;
+  /** Set when the date is not confirmed yet; shows under Pending rather than Upcoming. */
+  tentative?: boolean;
 };
 export const events: ClubEvent[] = [
   { title: "Project Unmute", date: "2026-10-02", category: "Service Project", status: "completed" },
@@ -71,6 +77,118 @@ export function upcomingEvents(today = "") {
 export function formatEventDate(date: string, options: Intl.DateTimeFormatOptions) {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { ...options, timeZone: "UTC" });
 }
+
+/**
+ * The status a visitor sees. `postponed` and `tentative` are only ever set by hand in the data
+ * above, so a date that has passed can never be shown as upcoming and nothing is guessed.
+ */
+export function eventDisplayStatus(event: ClubEvent, today = ""): EventDisplayStatus {
+  if (event.status === "completed" || (today !== "" && event.date < today)) return "completed";
+  if (event.postponed) return "postponed";
+  if (event.tentative) return "pending";
+  return "upcoming";
+}
+
+export const eventDisplayOrder: EventDisplayStatus[] = [
+  "upcoming",
+  "pending",
+  "postponed",
+  "completed",
+];
+
+export const eventDisplayLabels: Record<EventDisplayStatus, string> = {
+  upcoming: "Upcoming",
+  pending: "Pending",
+  postponed: "Postponed",
+  completed: "Completed",
+};
+
+/** Category + free-text search over the event record. Newest completed events come first. */
+export function searchEvents(query: string, category: Category = "All events", today = "") {
+  const needle = query.trim().toLowerCase();
+  return filterEvents(category, today).filter((event) => {
+    if (!needle) return true;
+    const date = formatEventDate(event.date, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    return (
+      event.title.toLowerCase().includes(needle) ||
+      event.category.toLowerCase().includes(needle) ||
+      date.toLowerCase().includes(needle)
+    );
+  });
+}
+
+/** Events grouped by the month they were held, newest month first. Derived only from `events`. */
+export type MonthlyReport = {
+  key: string;
+  month: string;
+  year: string;
+  label: string;
+  events: ClubEvent[];
+  categories: string[];
+};
+
+export function monthlyReports(today = ""): MonthlyReport[] {
+  const held = events.filter((event) => eventStatus(event, today) === "completed");
+  const groups = new Map<string, ClubEvent[]>();
+  for (const event of held) {
+    const key = event.date.slice(0, 7);
+    groups.set(key, [...(groups.get(key) ?? []), event]);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([key, list]) => {
+      const date = new Date(`${key}-01T00:00:00Z`);
+      return {
+        key,
+        month: date.toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" }),
+        year: date.toLocaleDateString("en-GB", { year: "numeric", timeZone: "UTC" }),
+        label: date.toLocaleDateString("en-GB", {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        }),
+        events: [...list].sort((a, b) => a.date.localeCompare(b.date)),
+        categories: [...new Set(list.map((event) => event.category))],
+      };
+    });
+}
+
+/**
+ * How recognition works at the club. These are descriptions of the certificate programme, not a
+ * list of recipients: no student name is published until the secretary records it in the portal.
+ */
+export const recognition = [
+  {
+    key: "participation",
+    title: "Certificates of participation",
+    text: "Every student who takes part in a club event can be issued a certificate recording the event and the date. Certificates are prepared by the secretary after attendance is confirmed.",
+  },
+  {
+    key: "service",
+    title: "Service recognition",
+    text: "Members who carry a project through to completion are recognised for their service at the end of the term, alongside the duties recorded in the member portal.",
+  },
+  {
+    key: "partners",
+    title: "Recognition for partners",
+    text: "Organisations that host a session or support a project may be acknowledged on the relevant event record, with their permission.",
+  },
+] as const;
+
+/**
+ * Published awards. Empty until the secretary records real recipients: the page shows an honest
+ * empty state rather than inventing names, events or dates.
+ */
+export const awards: {
+  title: string;
+  recipient: string;
+  event: string;
+  date: string;
+}[] = [];
 
 // Rotary's four Avenues of Service, as the club frames its work.
 export const avenues = [

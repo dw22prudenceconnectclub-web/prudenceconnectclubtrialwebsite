@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PortalGate, PortalShell } from "@/components/portal/ui";
+import { PortalOverview } from "@/components/portal/dashboard";
 import { MemberEvents } from "@/components/portal/events";
 import { siteHead } from "@/components/site/page";
 import {
@@ -41,6 +42,7 @@ function MemberPortal() {
           "Report a problem",
         ]}
       >
+        <PortalOverview portal="member" />
         <ProfileCard />
         <MemberEvents />
         <AnnouncementsPanel />
