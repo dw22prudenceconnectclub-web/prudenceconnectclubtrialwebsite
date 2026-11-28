@@ -45,6 +45,12 @@ Checks after reconciling the Lovable commits (2026-11-28): `npm test` 39/39, `np
 Owner-confirmed: consent approved for student registration (2026-11-28); name and grade only, no profile photos; first-admin email recorded in `SUPABASE_SETUP.md`. Not independently verified: first-admin promotion, school/advisor sign-off, the live Lovable Cloud connection, RLS with a non-admin account, and the live deployment.
 Still TODO in `PLACEHOLDERS.md`: board/media/social/contact details, event times/venues, participation endpoint, Supabase keys in this checkout. Event dates in `club.ts` are assumed (Oct–Nov 2026); status is derived from today after mount.
 
+## Deployment (Vercel)
+
+- Project `prudenceconnectclubtrialwebsite` on the Hobby team `prudence-connect-club`, connected to `main`; live at https://prudenceconnectclubtrialwebsite.vercel.app.
+- Hobby only deploys commits authored by the team owner's Git account: GitHub `dw22prudenceconnectclub-web` (Vercel user `dw22prudenceconnectclub@gmail.com`). A commit authored by any other account, such as `chauhanworkpratham-dev`, is blocked before any build starts — GitHub shows the Vercel status "Deployment was blocked" and no build log exists. A blocked deployment cannot be redeployed; it has to be replaced by a new commit from the owner identity.
+- This repo therefore commits as `dw22prudenceconnectclub-web <361914389+dw22prudenceconnectclub-web@users.noreply.github.com>`. Keep that local identity for pushes to `main`.
+
 ## Task list (finish UI first, then backend)
 1. **Dev demo mode** so portals can be built and viewed without Supabase: a dev-only mock behind `import.meta.env.DEV` + a flag, implementing the same functions as `portal-api.ts`. Must never ship in production builds. Without this, `PortalGate` shows "Portal not connected".
 2. Split the single page into real routes: `/`, `/about`, `/events`, `/collabs`, `/media`, `/board`, `/join`, `/help` with shared header/footer and active-link styling.
