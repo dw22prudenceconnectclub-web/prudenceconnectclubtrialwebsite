@@ -12,6 +12,18 @@ import type {
   ProfileStatus,
 } from "./portal-types";
 
+const profileColumns = "id, full_name, grade, status, is_external, rank_title, show_on_board, created_at";
+
+async function withRoles(profiles: Omit<Profile, "role">[]): Promise<Profile[]> {
+  if (!profiles.length) return [];
+  const { data, error } = await db().from("user_roles").select("user_id, role").in("user_id", profiles.map((p) => p.id));
+  if (error) throw new Error(error.message);
+  return profiles.map((profile) => {
+    const role = data?.find((r) => r.user_id === profile.id)?.role;
+    return { ...profile, role: role === "admin" || role === "director" ? role : "member" };
+  });
+}
+
 type Failure = { message: string } | null;
 
 /**
@@ -52,19 +64,20 @@ function done(result: { error: Failure }) {
 export async function getAuthSnapshot() {
   if (isDemoMode()) return (await demo()).getAuthSnapshot();
   const client = db();
-  const { data } = await client.auth.getSession();
-  const user = data.session?.user ?? null;
+  const { data, error: authError } = await client.auth.getUser();
+  if (authError && authError.name !== "AuthSessionMissingError") throw new Error(authError.message);
+  const user = data.user;
   if (!user) return { userId: null, email: null, profile: null };
   const { data: profile, error } = await client
     .from("profiles")
-    .select("*")
+    .select(profileColumns)
     .eq("id", user.id)
     .maybeSingle();
   if (error) throw new Error(error.message);
   return {
     userId: user.id,
     email: user.email ?? null,
-    profile: (profile as Profile | null) ?? null,
+    profile: profile ? (await withRoles([profile]))[0] ?? null : null,
   };
 }
 
@@ -83,7 +96,9 @@ export function subscribeAuth(listener: () => void) {
       unsubscribe();
     };
   }
-  const { data } = db().auth.onAuthStateChange(() => listener());
+  const { data } = db().auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") listener();
+  });
   return () => data.subscription.unsubscribe();
 }
 
@@ -111,6 +126,7 @@ export async function signUp(input: {
     email: input.email,
     password: input.password,
     options: {
+      emailRedirectTo: window.location.origin,
       data: {
         full_name: input.fullName,
         grade: input.grade,
@@ -123,7 +139,8 @@ export async function signUp(input: {
 }
 export async function signOutUser() {
   if (isDemoMode()) return (await demo()).signOutUser();
-  await db().auth.signOut();
+  const { error } = await db().auth.signOut();
+  if (error) throw new Error(error.message);
 }
 
 // Announcements
@@ -178,7 +195,7 @@ export async function deleteDuty(id: string) {
 // People
 export async function listProfiles() {
   if (isDemoMode()) return (await demo()).listProfiles();
-  return rows<Profile>(await db().from("profiles").select("*").order("full_name"));
+  return withRoles(rows<Omit<Profile, "role">>(await db().from("profiles").select(profileColumns).order("full_name")));
 }
 export async function adminUpdateProfile(input: {
   target: string;

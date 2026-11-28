@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PortalGate, PortalShell } from "@/components/portal/ui";
 import { ProfileCard } from "@/components/portal/member";
+import { siteHead } from "@/components/site/page";
 import {
   AnnouncementComposer,
   AttendancePanel,
@@ -10,10 +11,7 @@ import {
 
 export const Route = createFileRoute("/portal/director")({
   head: () => ({
-    meta: [
-      { title: "Director Portal — Prudence Connect Club" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [...siteHead("Director Portal", "Manage club attendance, announcements, assigned duties and the directors’ inbox.").meta, { name: "robots", content: "noindex" }],
   }),
   component: DirectorPortal,
 });

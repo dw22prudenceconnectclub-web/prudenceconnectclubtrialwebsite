@@ -1,4 +1,5 @@
-import { Link, Navigate } from "@tanstack/react-router";
+import { Link, Navigate, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,22 +24,29 @@ export function Centered({ children }: { children: ReactNode }) {
   );
 }
 
-export async function leave(refresh: () => Promise<void>) {
-  await signOutUser();
-  await refresh();
+export function useLeavePortal() {
+  const { refresh } = useAuth();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  return async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await signOutUser();
+    await refresh();
+    await navigate({ to: "/login", replace: true });
+  };
 }
 
 /** Access gate: signed in, approved by an admin, and allowed into this portal. The database enforces the same rules. */
 export function PortalGate({ portal, children }: { portal: Portal; children: ReactNode }) {
-  const { loading, configured, userId, profile, error, refresh } = useAuth();
+  const { loading, configured, userId, profile, error } = useAuth();
+  const leave = useLeavePortal();
   if (!configured)
     return (
       <Centered>
         <h1 className="font-display text-2xl text-foreground">Portal not connected</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env, then restart the dev
-          server. In development you can also open the site with <code>?demo=1</code> to use sample
-          data.
+          The club portal is temporarily unavailable. Please try again later.
         </p>
       </Centered>
     );
@@ -56,7 +64,7 @@ export function PortalGate({ portal, children }: { portal: Portal; children: Rea
         <p className="mt-2 text-sm text-muted-foreground">
           {error || "Your account has no club profile yet. Please contact a director."}
         </p>
-        <Button className="mt-5" variant="outline" onClick={() => void leave(refresh)}>
+        <Button className="mt-5" variant="outline" onClick={() => void leave()}>
           Sign out
         </Button>
       </Centered>
@@ -72,7 +80,7 @@ export function PortalGate({ portal, children }: { portal: Portal; children: Rea
             ? "An admin must approve your account before you can enter the portal."
             : "An admin has declined this account. Please speak to a director."}
         </p>
-        <Button className="mt-5" variant="outline" onClick={() => void leave(refresh)}>
+        <Button className="mt-5" variant="outline" onClick={() => void leave()}>
           Sign out
         </Button>
       </Centered>
@@ -91,7 +99,8 @@ export function PortalShell({
   title: string;
   children: ReactNode;
 }) {
-  const { profile, refresh } = useAuth();
+  const { profile } = useAuth();
+  const leave = useLeavePortal();
   const demo = useDemoMode();
   const reachable = (Object.keys(portalPaths) as Portal[]).filter(
     (p) => profile && canAccess(profile.role, p),
@@ -127,7 +136,7 @@ export function PortalShell({
             />
             <span className="font-display text-sm tracking-wide">Connect Club</span>
           </Link>
-          <nav className="ml-2 flex gap-1">
+          <nav aria-label="Portal navigation" className="flex flex-wrap gap-1">
             {reachable.map((p) => (
               <Link
                 key={p}
@@ -145,7 +154,7 @@ export function PortalShell({
                 {profile ? profile.rank_title || roleLabels[profile.role] : ""}
               </div>
             </div>
-            <Button size="sm" variant="outline" onClick={() => void leave(refresh)}>
+            <Button size="sm" variant="outline" onClick={() => void leave()}>
               <LogOut /> Sign out
             </Button>
           </div>
@@ -169,7 +178,7 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-border bg-card/60 p-5 backdrop-blur">
+    <section className="border-t border-border py-5">
       <h2 className="font-display text-lg">{title}</h2>
       {note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}
       <div className="mt-4">{children}</div>

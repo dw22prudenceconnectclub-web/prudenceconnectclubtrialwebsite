@@ -6,6 +6,7 @@ import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { board, media, socialLinks } from "@/data/club";
 import { useScrollProgress } from "@/hooks/use-site-effects";
 import { useDemoMode } from "@/hooks/use-demo-mode";
+import { useAuth } from "@/hooks/use-auth";
 
 export type SitePath = "/about" | "/events" | "/collabs" | "/media" | "/board" | "/join" | "/help";
 export type NavItem = { to: SitePath; label: string };
@@ -36,6 +37,7 @@ export function Brand() {
 export function SiteHeader({ items, progress }: { items: NavItem[]; progress: number }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const { userId } = useAuth();
 
   useEffect(() => {
     setMenuOpen(false);
@@ -70,8 +72,8 @@ export function SiteHeader({ items, progress }: { items: NavItem[]; progress: nu
             </Link>
           ))}
           <Button variant="gold" asChild className="nav-cta">
-            <Link to="/login">
-              Member Login <ArrowRight />
+            <Link to={userId ? "/portal" : "/login"}>
+              {userId ? "My portal" : "Member Login"} <ArrowRight />
             </Link>
           </Button>
         </nav>
@@ -101,8 +103,8 @@ export function SiteHeader({ items, progress }: { items: NavItem[]; progress: nu
             </Link>
           ))}
           <Button variant="gold" asChild>
-            <Link to="/login" onClick={() => setMenuOpen(false)}>
-              Member Login <ArrowRight />
+            <Link to={userId ? "/portal" : "/login"} onClick={() => setMenuOpen(false)}>
+              {userId ? "My portal" : "Member Login"} <ArrowRight />
             </Link>
           </Button>
         </nav>

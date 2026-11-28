@@ -18,6 +18,7 @@ export const Route = createFileRoute("/login")({
         content: "Sign in to the Prudence Connect Club member, director and admin portals.",
       },
       { property: "og:title", content: "Member Login — Prudence Connect Club" },
+      { property: "og:description", content: "Sign in or request approval for the club’s member, director and admin portals." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -91,7 +92,7 @@ function Login() {
         </p>
         {!configured && (
           <p role="alert" className="mt-4 rounded-md border border-border p-3 text-sm">
-            The portal backend is not connected yet. Add your Supabase keys to .env.
+            The club portal is temporarily unavailable. Please try again later.
           </p>
         )}
         {notice && <p className="mt-4 rounded-md border border-border p-3 text-sm">{notice}</p>}
@@ -129,6 +130,7 @@ function Login() {
               <input
                 className={fieldClass}
                 name="name"
+                aria-label="Full name"
                 placeholder="Full name"
                 required
                 maxLength={80}
@@ -137,6 +139,7 @@ function Login() {
               <input
                 className={fieldClass}
                 name="grade"
+                aria-label="Grade"
                 placeholder="Grade (e.g. 11 Commerce)"
                 required
                 maxLength={20}
@@ -146,6 +149,7 @@ function Login() {
           <input
             className={fieldClass}
             name="email"
+            aria-label="Email"
             type="email"
             placeholder="Email"
             required
@@ -154,6 +158,7 @@ function Login() {
           <input
             className={fieldClass}
             name="password"
+            aria-label="Password"
             type="password"
             placeholder="Password (8+ characters)"
             required
@@ -169,8 +174,9 @@ function Login() {
             {busy ? "Please wait…" : mode === "in" ? "Sign in" : "Send request"}
           </Button>
         </form>
-        <button
+        <Button
           type="button"
+          variant="link"
           className="mt-4 w-full text-center text-sm text-muted-foreground underline"
           onClick={() => {
             setMode(mode === "in" ? "up" : "in");
@@ -178,7 +184,7 @@ function Login() {
           }}
         >
           {mode === "in" ? "No account? Request access" : "Already approved? Sign in"}
-        </button>
+        </Button>
         <Link
           to="/"
           className="mt-6 flex items-center justify-center gap-1 text-sm text-muted-foreground"

@@ -2,10 +2,11 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Centered } from "@/components/portal/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { homePath } from "@/lib/portal-types";
+import { siteHead } from "@/components/site/page";
 
 export const Route = createFileRoute("/portal/")({
   head: () => ({
-    meta: [{ title: "Portal — Prudence Connect Club" }, { name: "robots", content: "noindex" }],
+    meta: [...siteHead("Portal", "Access the Prudence Connect Club portal for your approved role.").meta, { name: "robots", content: "noindex" }],
   }),
   component: PortalIndex,
 });
