@@ -2,24 +2,42 @@ import { useState, type FormEvent } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Empty, ErrorLine, Panel, fieldClass } from "./ui";
+import { AttachmentLinks, HandoverForm, UrgencyBadge } from "./duties";
 import { useAuth } from "@/hooks/use-auth";
 import { useAction, useLoad } from "@/hooks/use-load";
 import { attendanceCsv } from "@/data/portal";
 import {
+  deleteMessage,
   listAnnouncements,
   listAttendance,
+  listBugReports,
+  listDutyAttachments,
+  listDutyEvents,
   listDuties,
   listMessages,
+  listSessions,
   sendMessage,
   setDutyStatus,
+  submitBugReport,
+  updateMessage,
 } from "@/lib/portal-api";
 import {
+  bugStatuses,
   categoryLabels,
+  dutyGroupOf,
+  dutyGroups,
   dutyStatuses,
   formatDay,
   formatStamp,
+  formatTime,
+  labelFor,
   roleLabels,
+  sessionStatuses,
+  sortDuties,
   type AnnouncementCategory,
+  type Duty,
+  type DutyAttachment,
+  type DutyEvent,
   type DutyStatus,
 } from "@/lib/portal-types";
 
@@ -78,6 +96,7 @@ export function AnnouncementsPanel() {
                 <h3 className="text-sm font-medium">{a.title}</h3>
                 <span className="shrink-0 text-xs text-muted-foreground">
                   {categoryLabels[a.category]} · {formatStamp(a.created_at)}
+                  {a.updated_at ? " · edited" : ""}
                 </span>
               </div>
               {a.body && (
@@ -92,54 +111,182 @@ export function AnnouncementsPanel() {
   );
 }
 
+type DutyData = { duties: Duty[]; attachments: DutyAttachment[]; events: DutyEvent[] };
+const noDuties: DutyData = { duties: [], attachments: [], events: [] };
+
 export function DutiesPanel() {
-  const { data, loading, error, reload } = useLoad(listDuties, []);
+  const { userId } = useAuth();
+  const { data, loading, error, reload } = useLoad<DutyData>(async () => {
+    const [duties, attachments, events] = await Promise.all([
+      listDuties(),
+      listDutyAttachments(),
+      listDutyEvents(),
+    ]);
+    return { duties, attachments, events };
+  }, noDuties);
   const action = useAction();
+  const [handing, setHanding] = useState<string | null>(null);
   const change = (id: string, status: DutyStatus) =>
     void action.run(async () => {
       await setDutyStatus(id, status);
       await reload();
     });
+
   return (
     <Panel
       title="My duties"
-      note="Update the status as your work progresses; directors see the change."
+      note="Update the status as your work progresses; directors see the change. If you cannot do a duty, hand it to another member with a reason."
     >
       <ErrorLine message={error || action.error} />
       {loading ? (
         <Empty>Loading…</Empty>
-      ) : data.length === 0 ? (
+      ) : data.duties.length === 0 ? (
         <Empty>No duties assigned to you.</Empty>
       ) : (
-        <ul className="grid gap-3">
-          {data.map((d) => (
-            <li
-              key={d.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3"
-            >
-              <div>
-                <h3 className="text-sm font-medium">{d.title}</h3>
-                {d.details && <p className="text-sm text-muted-foreground">{d.details}</p>}
-                {d.due_date && (
-                  <p className="text-xs text-muted-foreground">Due {formatDay(d.due_date)}</p>
-                )}
-              </div>
-              <select
-                aria-label={`Status for ${d.title}`}
-                className={`${fieldClass} w-auto`}
-                value={d.status}
-                disabled={action.busy}
-                onChange={(e) => change(d.id, e.target.value as DutyStatus)}
-              >
-                {dutyStatuses.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </li>
-          ))}
-        </ul>
+        <div className="grid gap-6">
+          {dutyGroups.map((group) => {
+            const items = sortDuties(
+              data.duties.filter((duty) => dutyGroupOf(duty.status) === group.value),
+            );
+            if (!items.length) return null;
+            return (
+              <section key={group.value} aria-label={`${group.label} duties`}>
+                <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  {group.label} ({items.length})
+                </h3>
+                <ul className="grid gap-3">
+                  {items.map((d) => {
+                    const received = data.events.find(
+                      (event) => event.duty_id === d.id && event.to_user === userId,
+                    );
+                    return (
+                      <li key={d.id} className="rounded-lg border border-border p-3">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <h4 className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                              {d.title} <UrgencyBadge urgency={d.urgency} />
+                            </h4>
+                            {d.details && (
+                              <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
+                                {d.details}
+                              </p>
+                            )}
+                            {(d.due_date || d.due_time) && (
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                Due {d.due_date ? formatDay(d.due_date) : ""}
+                                {d.due_time ? ` at ${formatTime(d.due_time)}` : ""}
+                              </p>
+                            )}
+                            {received && (
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                Handed over to you. Reason: {received.reason}
+                              </p>
+                            )}
+                            <AttachmentLinks
+                              items={data.attachments.filter((a) => a.duty_id === d.id)}
+                            />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <select
+                              aria-label={`Status for ${d.title}`}
+                              className={`${fieldClass} w-auto`}
+                              value={d.status}
+                              disabled={action.busy}
+                              onChange={(e) => change(d.id, e.target.value as DutyStatus)}
+                            >
+                              {dutyStatuses.map((s) => (
+                                <option key={s.value} value={s.value}>
+                                  {s.label}
+                                </option>
+                              ))}
+                            </select>
+                            {d.status !== "completed" && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setHanding(handing === d.id ? null : d.id)}
+                              >
+                                Can’t do this?
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                        {handing === d.id && (
+                          <HandoverForm
+                            dutyId={d.id}
+                            onCancel={() => setHanding(null)}
+                            onDone={async () => {
+                              setHanding(null);
+                              await reload();
+                            }}
+                          />
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+export function SessionsPanel() {
+  const { data, loading, error } = useLoad(
+    async () => {
+      const [sessions, attendance] = await Promise.all([listSessions(), listAttendance()]);
+      return { sessions, attendance };
+    },
+    { sessions: [], attendance: [] },
+  );
+  return (
+    <Panel
+      title="Sessions"
+      note="Status of each club session, and your attendance once a director has marked it."
+    >
+      <ErrorLine message={error} />
+      {loading ? (
+        <Empty>Loading…</Empty>
+      ) : data.sessions.length === 0 ? (
+        <Empty>No sessions have been scheduled yet.</Empty>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs uppercase text-muted-foreground">
+              <tr>
+                <th className="py-2">Session</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>My attendance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.sessions.map((session) => {
+                const mine = data.attendance.find(
+                  (row) =>
+                    row.event_title === session.title && row.event_date === session.session_date,
+                );
+                return (
+                  <tr key={session.id} className="border-t border-border align-top">
+                    <td className="py-2">
+                      {session.title}
+                      {session.note && (
+                        <span className="block text-xs text-muted-foreground">{session.note}</span>
+                      )}
+                    </td>
+                    <td>{formatDay(session.session_date)}</td>
+                    <td>{labelFor(sessionStatuses, session.status)}</td>
+                    <td className="capitalize">{mine ? mine.status : "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </Panel>
   );
@@ -199,6 +346,7 @@ export function AttendancePanel() {
 export function ContactDirectorsPanel() {
   const { data, loading, error, reload } = useLoad(listMessages, []);
   const action = useAction();
+  const [editing, setEditing] = useState<string | null>(null);
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -210,10 +358,23 @@ export function ContactDirectorsPanel() {
       await reload();
     });
   };
+  const saveEdit = (e: FormEvent<HTMLFormElement>, id: string) => {
+    e.preventDefault();
+    const values = new FormData(e.currentTarget);
+    const topic = String(values.get("topic") ?? "").trim();
+    void action.run(async () => {
+      await updateMessage(id, {
+        topic: topic || null,
+        body: String(values.get("body") ?? "").trim(),
+      });
+      setEditing(null);
+      await reload();
+    });
+  };
   return (
     <Panel
       title="Message the directors"
-      note="Goes straight to the director portal. Replies appear below."
+      note="Goes straight to the director portal. Replies appear below. You can edit or withdraw a message until it is answered."
     >
       <form onSubmit={submit} className="grid gap-3">
         <input className={fieldClass} name="topic" placeholder="Topic (optional)" maxLength={80} />
@@ -242,13 +403,143 @@ export function ContactDirectorsPanel() {
                   {formatStamp(m.created_at)} · {m.status === "answered" ? "Answered" : "Open"}
                 </span>
               </div>
-              <p className="mt-1 whitespace-pre-wrap">{m.body}</p>
+              {editing === m.id ? (
+                <form onSubmit={(e) => saveEdit(e, m.id)} className="mt-2 grid gap-2">
+                  <input
+                    className={fieldClass}
+                    name="topic"
+                    defaultValue={m.topic ?? ""}
+                    maxLength={80}
+                    aria-label="Topic"
+                  />
+                  <textarea
+                    className={fieldClass}
+                    name="body"
+                    defaultValue={m.body}
+                    required
+                    maxLength={2000}
+                    rows={3}
+                    aria-label="Message"
+                  />
+                  <div className="flex gap-2">
+                    <Button type="submit" size="sm" variant="gold" disabled={action.busy}>
+                      Save
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setEditing(null)}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <p className="mt-1 whitespace-pre-wrap">{m.body}</p>
+              )}
               {m.reply && (
                 <p className="mt-2 whitespace-pre-wrap border-l-2 border-primary pl-3 text-muted-foreground">
                   <span className="block text-xs">{m.replied_by_name || "Director"}</span>
                   {m.reply}
                 </p>
               )}
+              {m.status === "open" && editing !== m.id && (
+                <div className="mt-2 flex gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setEditing(m.id)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={action.busy}
+                    onClick={() =>
+                      void action.run(async () => {
+                        await deleteMessage(m.id);
+                        await reload();
+                      })
+                    }
+                  >
+                    Withdraw
+                  </Button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+export function BugReportPanel() {
+  const { data, loading, error, reload } = useLoad(listBugReports, []);
+  const action = useAction();
+  const [sent, setSent] = useState(false);
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const values = new FormData(form);
+    setSent(false);
+    void action.run(async () => {
+      await submitBugReport({
+        title: String(values.get("title") ?? "").trim(),
+        details: String(values.get("details") ?? "").trim(),
+        page: window.location.pathname,
+      });
+      form.reset();
+      setSent(true);
+      await reload();
+    });
+  };
+  return (
+    <Panel
+      title="Report a problem"
+      note="Something broken on the website or portal? The admins see this. Please do not include passwords or other people’s personal details."
+    >
+      <form onSubmit={submit} className="grid gap-3">
+        <input
+          className={fieldClass}
+          name="title"
+          placeholder="What went wrong?"
+          required
+          maxLength={120}
+        />
+        <textarea
+          className={fieldClass}
+          name="details"
+          placeholder="Steps to reproduce (optional)"
+          maxLength={2000}
+          rows={3}
+        />
+        <ErrorLine message={action.error} />
+        {sent && !action.error && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Report saved. Thank you.
+          </p>
+        )}
+        <Button type="submit" variant="gold" disabled={action.busy}>
+          {action.busy ? "Sending…" : "Send report"}
+        </Button>
+      </form>
+      <ErrorLine message={error} />
+      {!loading && data.length > 0 && (
+        <ul className="mt-5 grid gap-2">
+          {data.map((bug) => (
+            <li
+              key={bug.id}
+              className="flex flex-wrap justify-between gap-2 rounded-lg border border-border p-3 text-sm"
+            >
+              <span>{bug.title}</span>
+              <span className="text-xs text-muted-foreground">
+                {labelFor(bugStatuses, bug.status)} · {formatStamp(bug.created_at)}
+              </span>
             </li>
           ))}
         </ul>

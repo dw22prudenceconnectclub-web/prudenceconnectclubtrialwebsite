@@ -6,15 +6,28 @@
 import type {
   Announcement,
   AnnouncementCategory,
+  AttachmentKind,
   AttendanceRow,
   AttendanceStatus,
+  BugReport,
+  BugStatus,
+  ClubSession,
   Duty,
+  DutyAttachment,
+  DutyEvent,
   DutyStatus,
+  HandoverCandidate,
+  HealthCheck,
+  MediaItem,
+  MediaKind,
   Message,
   Profile,
   ProfileStatus,
   Role,
+  SessionStatus,
+  Urgency,
 } from "./portal-types";
+import { safeHttpsUrl } from "./portal-types";
 
 type DemoState = {
   currentUserId: string | null;
@@ -23,9 +36,14 @@ type DemoState = {
   duties: Duty[];
   attendance: AttendanceRow[];
   messages: Message[];
+  sessions: ClubSession[];
+  attachments: DutyAttachment[];
+  dutyEvents: DutyEvent[];
+  bugs: BugReport[];
+  media: MediaItem[];
 };
 
-const storageKey = "pcc-demo-v1";
+const storageKey = "pcc-demo-v2";
 const stamp = (offsetMinutes = 0) => new Date(Date.now() - offsetMinutes * 60_000).toISOString();
 
 function seed(): DemoState {
@@ -66,6 +84,17 @@ function seed(): DemoState {
         created_at: stamp(4000),
       },
       {
+        id: "demo-member-2",
+        full_name: "Demo Member Two",
+        grade: "10",
+        role: "member",
+        status: "approved",
+        is_external: false,
+        rank_title: "Member",
+        show_on_board: false,
+        created_at: stamp(3500),
+      },
+      {
         id: "demo-pending",
         full_name: "Demo Applicant",
         grade: "8",
@@ -85,6 +114,7 @@ function seed(): DemoState {
         category: "session",
         author_name: "Demo Director",
         created_at: stamp(120),
+        updated_at: null,
       },
     ],
     duties: [
@@ -94,10 +124,43 @@ function seed(): DemoState {
         details: "Sample duty assigned to the demo member.",
         assignee_id: "demo-member",
         status: "pending",
+        urgency: "high",
         due_date: null,
+        due_time: null,
         created_at: stamp(90),
       },
     ],
+    attachments: [
+      {
+        id: "demo-attachment-1",
+        duty_id: "demo-duty-1",
+        kind: "spreadsheet",
+        label: "Demo room checklist",
+        url: "https://example.com/demo-checklist.xlsx",
+        created_at: stamp(89),
+      },
+    ],
+    dutyEvents: [],
+    sessions: [
+      {
+        id: "demo-session-1",
+        title: "Weekly club session",
+        session_date: "2026-12-05",
+        status: "pending",
+        note: "Sample session for the development demo.",
+        created_at: stamp(100),
+      },
+      {
+        id: "demo-session-2",
+        title: "CyberQuest",
+        session_date: "2026-11-26",
+        status: "completed",
+        note: "",
+        created_at: stamp(5000),
+      },
+    ],
+    bugs: [],
+    media: [],
     attendance: [
       {
         event_title: "CyberQuest",
@@ -204,6 +267,7 @@ const demoEmails: Record<string, string> = {
   "demo-admin": "admin@demo.local",
   "demo-director": "director@demo.local",
   "demo-member": "member@demo.local",
+  "demo-member-2": "member2@demo.local",
   "demo-pending": "pending@demo.local",
 };
 
@@ -267,7 +331,19 @@ export async function createAnnouncement(input: {
     id: id("demo-announcement"),
     author_name: author.full_name,
     created_at: stamp(),
+    updated_at: null,
   });
+  persist();
+}
+
+export async function updateAnnouncement(
+  announcementId: string,
+  input: { title: string; body: string; category: AnnouncementCategory },
+) {
+  requireStaff();
+  const item = store().announcements.find((a) => a.id === announcementId);
+  if (!item) throw new Error("Announcement not found.");
+  Object.assign(item, input, { updated_at: stamp() });
   persist();
 }
 
@@ -291,14 +367,35 @@ export async function createDuty(input: {
   details: string;
   assignee_id: string;
   due_date: string | null;
-}) {
+  due_time: string | null;
+  urgency: Urgency;
+}): Promise<string> {
   requireStaff();
+  const dutyId = id("demo-duty");
   store().duties.unshift({
     ...input,
-    id: id("demo-duty"),
+    id: dutyId,
     status: "pending",
     created_at: stamp(),
   });
+  persist();
+  return dutyId;
+}
+
+export async function updateDuty(
+  dutyId: string,
+  input: {
+    title: string;
+    details: string;
+    due_date: string | null;
+    due_time: string | null;
+    urgency: Urgency;
+  },
+) {
+  requireStaff();
+  const duty = store().duties.find((d) => d.id === dutyId);
+  if (!duty) throw new Error("Duty not found.");
+  Object.assign(duty, input);
   persist();
 }
 
@@ -315,6 +412,8 @@ export async function deleteDuty(dutyId: string) {
   requireStaff();
   const data = store();
   data.duties = data.duties.filter((d) => d.id !== dutyId);
+  data.attachments = data.attachments.filter((a) => a.duty_id !== dutyId);
+  data.dutyEvents = data.dutyEvents.filter((e) => e.duty_id !== dutyId);
   persist();
 }
 
@@ -415,4 +514,279 @@ export async function listPublicBoard() {
   return store()
     .profiles.filter((p) => p.status === "approved" && p.show_on_board)
     .map((p) => ({ full_name: p.full_name, rank_title: p.rank_title }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Portal v2 mirror. Same rules as supabase/migrations/20261128020000_portal_v2.sql.
+// ---------------------------------------------------------------------------------------------
+function canSeeDuty(profile: Profile, dutyId: string) {
+  const duty = store().duties.find((d) => d.id === dutyId);
+  return !!duty && (profile.role !== "member" || duty.assignee_id === profile.id);
+}
+
+function validAttachment(input: { label: string; url: string }) {
+  const label = input.label.trim();
+  if (label.length < 1 || label.length > 120) throw new Error("Give the attachment a label.");
+  const url = safeHttpsUrl(input.url);
+  if (!url) throw new Error("Attachment links must be https:// addresses.");
+  return { label, url };
+}
+
+export async function listDutyAttachments(): Promise<DutyAttachment[]> {
+  const profile = requireApproved();
+  return store().attachments.filter((a) => canSeeDuty(profile, a.duty_id));
+}
+
+export async function addDutyAttachment(input: {
+  duty_id: string;
+  kind: AttachmentKind;
+  label: string;
+  url: string;
+}) {
+  requireStaff();
+  if (!store().duties.some((d) => d.id === input.duty_id)) throw new Error("Duty not found.");
+  const checked = validAttachment(input);
+  store().attachments.push({
+    id: id("demo-attachment"),
+    duty_id: input.duty_id,
+    kind: input.kind,
+    ...checked,
+    created_at: stamp(),
+  });
+  persist();
+}
+
+export async function updateDutyAttachment(
+  attachmentId: string,
+  input: { kind: AttachmentKind; label: string; url: string },
+) {
+  requireStaff();
+  const item = store().attachments.find((a) => a.id === attachmentId);
+  if (!item) throw new Error("Attachment not found.");
+  Object.assign(item, { kind: input.kind, ...validAttachment(input) });
+  persist();
+}
+
+export async function removeDutyAttachment(attachmentId: string) {
+  requireStaff();
+  const data = store();
+  data.attachments = data.attachments.filter((a) => a.id !== attachmentId);
+  persist();
+}
+
+export async function listHandoverCandidates(): Promise<HandoverCandidate[]> {
+  const profile = requireApproved();
+  return store()
+    .profiles.filter((p) => p.status === "approved" && p.id !== profile.id)
+    .map((p) => ({ id: p.id, full_name: p.full_name }))
+    .sort((a, b) => a.full_name.localeCompare(b.full_name));
+}
+
+export async function handOverDuty(dutyId: string, newAssignee: string, reason: string) {
+  const profile = requireApproved();
+  const duty = store().duties.find((d) => d.id === dutyId);
+  if (!duty) throw new Error("Duty not found.");
+  if (duty.assignee_id !== profile.id && profile.role === "member") throw new Error("Not allowed.");
+  const cleaned = reason.trim();
+  if (cleaned.length < 3 || cleaned.length > 500)
+    throw new Error("A reason of 3-500 characters is required.");
+  if (newAssignee === duty.assignee_id) throw new Error("Choose a different member.");
+  const target = store().profiles.find((p) => p.id === newAssignee);
+  if (!target || target.status !== "approved") throw new Error("That member is not available.");
+  store().dutyEvents.unshift({
+    id: id("demo-event"),
+    duty_id: duty.id,
+    from_user: duty.assignee_id,
+    to_user: newAssignee,
+    reason: cleaned,
+    created_at: stamp(),
+  });
+  duty.assignee_id = newAssignee;
+  duty.status = "pending";
+  persist();
+}
+
+export async function listDutyEvents(): Promise<DutyEvent[]> {
+  const profile = requireApproved();
+  return store().dutyEvents.filter((e) => canSeeDuty(profile, e.duty_id));
+}
+
+// Sessions
+function validSession(input: { title: string; session_date: string; note: string }) {
+  const title = input.title.trim();
+  if (title.length < 1 || title.length > 120) throw new Error("Give the session a title.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.session_date)) throw new Error("Choose a valid date.");
+  if (input.note.length > 500) throw new Error("Note is too long.");
+  return { title, session_date: input.session_date, note: input.note.trim() };
+}
+
+export async function listSessions(): Promise<ClubSession[]> {
+  requireApproved();
+  return [...store().sessions].sort((a, b) => b.session_date.localeCompare(a.session_date));
+}
+
+export async function createSession(input: {
+  title: string;
+  session_date: string;
+  status: SessionStatus;
+  note: string;
+}) {
+  requireStaff();
+  store().sessions.push({
+    id: id("demo-session"),
+    status: input.status,
+    ...validSession(input),
+    created_at: stamp(),
+  });
+  persist();
+}
+
+export async function updateSession(
+  sessionId: string,
+  input: { title: string; session_date: string; status: SessionStatus; note: string },
+) {
+  requireStaff();
+  const item = store().sessions.find((s) => s.id === sessionId);
+  if (!item) throw new Error("Session not found.");
+  Object.assign(item, { status: input.status, ...validSession(input) });
+  persist();
+}
+
+export async function deleteSession(sessionId: string) {
+  requireStaff();
+  const data = store();
+  data.sessions = data.sessions.filter((s) => s.id !== sessionId);
+  persist();
+}
+
+// Messages: sender edits/withdraws while open, staff remove any
+export async function updateMessage(
+  messageId: string,
+  input: { topic: string | null; body: string },
+) {
+  const profile = requireApproved();
+  const message = store().messages.find((m) => m.id === messageId);
+  if (!message || message.sender_id !== profile.id || message.status !== "open")
+    throw new Error("Only your own unanswered messages can be edited.");
+  if (input.body.trim().length < 1 || input.body.length > 2000)
+    throw new Error("Write a message of up to 2000 characters.");
+  message.topic = input.topic;
+  message.body = input.body.trim();
+  persist();
+}
+
+export async function deleteMessage(messageId: string) {
+  const profile = requireApproved();
+  const data = store();
+  const message = data.messages.find((m) => m.id === messageId);
+  if (!message) throw new Error("Message not found.");
+  const own = message.sender_id === profile.id && message.status === "open";
+  if (!own && profile.role === "member") throw new Error("Not allowed.");
+  data.messages = data.messages.filter((m) => m.id !== messageId);
+  persist();
+}
+
+// Bug reports
+export async function submitBugReport(input: { title: string; details: string; page: string }) {
+  const profile = requireApproved();
+  const title = input.title.trim();
+  if (title.length < 1 || title.length > 120) throw new Error("Give the report a short title.");
+  if (input.details.length > 2000) throw new Error("Details are too long.");
+  const recent = store().bugs.filter(
+    (b) => b.reporter_id === profile.id && Date.now() - Date.parse(b.created_at) < 10 * 60_000,
+  );
+  if (recent.length >= 5)
+    throw new Error("Please wait before sending another report (limit: 5 in 10 minutes).");
+  store().bugs.unshift({
+    id: id("demo-bug"),
+    reporter_id: profile.id,
+    title,
+    details: input.details.trim(),
+    page: input.page.slice(0, 200),
+    status: "open",
+    created_at: stamp(),
+  });
+  persist();
+}
+
+export async function listBugReports(): Promise<BugReport[]> {
+  const profile = requireApproved();
+  return store()
+    .bugs.filter((b) => profile.role === "admin" || b.reporter_id === profile.id)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+export async function setBugStatus(bugId: string, status: BugStatus) {
+  requireAdmin();
+  const bug = store().bugs.find((b) => b.id === bugId);
+  if (!bug) throw new Error("Report not found.");
+  bug.status = status;
+  persist();
+}
+
+export async function deleteBugReport(bugId: string) {
+  requireAdmin();
+  const data = store();
+  data.bugs = data.bugs.filter((b) => b.id !== bugId);
+  persist();
+}
+
+// Media
+type MediaInput = {
+  title: string;
+  kind: MediaKind;
+  url: string;
+  thumbnail_url: string | null;
+  published: boolean;
+};
+
+function validMedia(input: MediaInput) {
+  const title = input.title.trim();
+  if (title.length < 1 || title.length > 120) throw new Error("Give the item a title.");
+  const url = safeHttpsUrl(input.url);
+  if (!url) throw new Error("Media links must be https:// addresses.");
+  const thumbnail = input.thumbnail_url?.trim() ? safeHttpsUrl(input.thumbnail_url) : null;
+  if (input.thumbnail_url?.trim() && !thumbnail)
+    throw new Error("The thumbnail must be an https:// address.");
+  return { title, kind: input.kind, url, thumbnail_url: thumbnail, published: input.published };
+}
+
+export async function listPublishedMedia(): Promise<MediaItem[]> {
+  return store().media.filter((m) => m.published);
+}
+
+export async function listAllMedia(): Promise<MediaItem[]> {
+  requireAdmin();
+  return [...store().media].sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+export async function createMedia(input: MediaInput) {
+  requireAdmin();
+  store().media.unshift({ id: id("demo-media"), ...validMedia(input), created_at: stamp() });
+  persist();
+}
+
+export async function updateMedia(mediaId: string, input: MediaInput) {
+  requireAdmin();
+  const item = store().media.find((m) => m.id === mediaId);
+  if (!item) throw new Error("Media item not found.");
+  Object.assign(item, validMedia(input));
+  persist();
+}
+
+export async function deleteMedia(mediaId: string) {
+  requireAdmin();
+  const data = store();
+  data.media = data.media.filter((m) => m.id !== mediaId);
+  persist();
+}
+
+export async function getWebsiteHealth(): Promise<HealthCheck[]> {
+  requireApproved();
+  return ["profiles", "duties", "sessions", "messages", "bug_reports"].map((name) => ({
+    name,
+    ok: true,
+    ms: 0,
+    error: "",
+  }));
 }

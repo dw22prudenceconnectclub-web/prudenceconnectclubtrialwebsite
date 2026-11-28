@@ -6,8 +6,10 @@ import {
   AnnouncementsPanel,
   AttendancePanel,
   ContactDirectorsPanel,
+  BugReportPanel,
   DutiesPanel,
   ProfileCard,
+  SessionsPanel,
 } from "@/components/portal/member";
 
 export const Route = createFileRoute("/portal/member")({
@@ -26,13 +28,27 @@ export const Route = createFileRoute("/portal/member")({
 function MemberPortal() {
   return (
     <PortalGate portal="member">
-      <PortalShell portal="member" title="Member portal">
+      <PortalShell
+        portal="member"
+        title="Member portal"
+        sections={[
+          "My profile",
+          "Announcements",
+          "My duties",
+          "Sessions",
+          "My attendance",
+          "Message the directors",
+          "Report a problem",
+        ]}
+      >
         <ProfileCard />
         <MemberEvents />
         <AnnouncementsPanel />
         <DutiesPanel />
+        <SessionsPanel />
         <AttendancePanel />
         <ContactDirectorsPanel />
+        <BugReportPanel />
       </PortalShell>
     </PortalGate>
   );

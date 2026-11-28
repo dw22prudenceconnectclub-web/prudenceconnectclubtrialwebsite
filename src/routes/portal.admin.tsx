@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PortalGate, PortalShell } from "@/components/portal/ui";
 import { ProfileCard } from "@/components/portal/member";
 import { ApprovalsPanel, OverviewPanel, PeoplePanel } from "@/components/portal/admin";
+import { AttendancePanel, InboxPanel } from "@/components/portal/director";
+import { AnnouncementManager, DutyManager, SessionManager } from "@/components/portal/staff";
+import { BugTriage, HealthPanel, MediaManager } from "@/components/portal/admin-tools";
 import { siteHead } from "@/components/site/page";
 
 export const Route = createFileRoute("/portal/admin")({
@@ -20,11 +23,35 @@ export const Route = createFileRoute("/portal/admin")({
 function AdminPortal() {
   return (
     <PortalGate portal="admin">
-      <PortalShell portal="admin" title="President / Admin portal">
+      <PortalShell
+        portal="admin"
+        title="President / Admin portal"
+        sections={[
+          "Overview",
+          "Sign-up approvals",
+          "People and ranks",
+          "Announcements",
+          "Duties",
+          "Sessions",
+          "Attendance marking",
+          "Message inbox",
+          "Videos and reels",
+          "Bug reports",
+          "Website health",
+        ]}
+      >
         <ProfileCard />
         <OverviewPanel />
         <ApprovalsPanel />
         <PeoplePanel />
+        <AnnouncementManager />
+        <DutyManager />
+        <SessionManager />
+        <AttendancePanel />
+        <InboxPanel />
+        <MediaManager />
+        <BugTriage />
+        <HealthPanel />
       </PortalShell>
     </PortalGate>
   );

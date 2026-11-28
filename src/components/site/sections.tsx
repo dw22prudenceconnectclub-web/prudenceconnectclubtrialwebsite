@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowDown,
@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { ClubGear } from "@/components/club-gear";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { nextEvent } from "@/data/portal";
+import { listPublishedMedia } from "@/lib/portal-api";
 import { AddAllUpcoming, AskDirectors } from "@/components/site/event-actions";
 import { downloadIcs, eventSlug, googleCalendarUrl } from "@/lib/calendar";
 import {
@@ -481,12 +482,41 @@ function MediaTile({ item }: { item: (typeof media)[number] }) {
 
 export const hasMedia = media.some((item) => item.url);
 
-export function Media({ showHeading = true }: { showHeading?: boolean }) {
-  const kinds = (["Reels", "YouTube"] as const).filter((k) =>
-    media.some((m) => m.url && m.kind === k),
-  );
-  const [tab, setTab] = useState<"Reels" | "YouTube">(kinds[0] ?? "Reels");
-  if (!kinds.length) return null;
+export function Media({
+  showHeading = true,
+  emptyNote,
+}: {
+  showHeading?: boolean;
+  emptyNote?: ReactNode;
+}) {
+  // Items published from the admin portal are added to the ones listed in club.ts.
+  const [remote, setRemote] = useState<typeof media>([]);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    let active = true;
+    listPublishedMedia()
+      .then((list) => {
+        if (!active) return;
+        setRemote(
+          list.map((m) => ({
+            title: m.title,
+            kind: m.kind === "reel" ? ("Reels" as const) : ("YouTube" as const),
+            url: m.url,
+            thumbnail: m.thumbnail_url ?? "",
+          })),
+        );
+      })
+      .catch(() => undefined)
+      .finally(() => active && setLoaded(true));
+    return () => {
+      active = false;
+    };
+  }, []);
+  const items = [...media.filter((m) => m.url), ...remote];
+  const kinds = (["Reels", "YouTube"] as const).filter((k) => items.some((m) => m.kind === k));
+  const [picked, setTab] = useState<"Reels" | "YouTube" | null>(null);
+  const tab = picked && kinds.includes(picked) ? picked : (kinds[0] ?? "Reels");
+  if (!kinds.length) return loaded && emptyNote ? <>{emptyNote}</> : null;
   return (
     <section id="media" className="section media-section">
       <div className="site-container">
@@ -525,10 +555,10 @@ export function Media({ showHeading = true }: { showHeading?: boolean }) {
           aria-labelledby={`tab-${tab}`}
           className={tab === "Reels" ? "reel-grid" : "youtube-grid"}
         >
-          {media
-            .filter((m) => m.url && m.kind === tab)
+          {items
+            .filter((m) => m.kind === tab)
             .map((m) => (
-              <MediaTile key={m.title} item={m} />
+              <MediaTile key={m.url} item={m} />
             ))}
         </div>
       </div>

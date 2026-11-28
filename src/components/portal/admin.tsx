@@ -74,7 +74,7 @@ export function OverviewPanel() {
       ) : (
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {cards.map(([label, value]) => (
-            <div key={label} className="rounded-lg border border-border p-4">
+            <div key={label} className="glass-inset p-4">
               <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
               <dd className="mt-1 font-display text-2xl">{value}</dd>
             </div>

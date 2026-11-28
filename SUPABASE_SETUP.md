@@ -34,22 +34,22 @@ If a portal says "Portal not connected", these two variables are missing or the 
 
 ## 4. Create the first admin
 
-1. Sign up through the site's **Request access** form with your own email. This creates an `auth.users` row and, via the trigger, a `profiles` row with `status = pending` and a `user_roles` row with `role = member`.
-2. In the SQL editor, run this, replacing the placeholder:
+1. Sign up through the site's **Request access** form with `itrprathamchauhan@gmail.com`. This creates an `auth.users` row and, via the trigger, a `profiles` row with `status = pending` and a `user_roles` row with `role = member`.
+2. In the SQL editor, run this (already filled in for the club's first admin):
 
 ```sql
 update public.profiles
 set status = 'approved', rank_title = 'President'
-where id = (select id from auth.users where email = 'YOUR_EMAIL');
+where id = (select id from auth.users where email = 'itrprathamchauhan@gmail.com');
 
 insert into public.user_roles (user_id, role)
-values ((select id from auth.users where email = 'YOUR_EMAIL'), 'admin')
+values ((select id from auth.users where email = 'itrprathamchauhan@gmail.com'), 'admin')
 on conflict (user_id) do update set role = 'admin';
 ```
 
 3. Sign in again and open `/portal/admin`. Approve real sign-ups from **Sign-up approvals**; set roles, ranks and the public-board opt-in from **People and ranks**.
 
-The SQL migration itself does not know your email, which is why this manual step exists.
+The SQL migration itself does not know your email, which is why this manual step exists. Never commit the account password; change it after the first sign-in.
 
 ## 5. Verify row level security with a non-admin account
 

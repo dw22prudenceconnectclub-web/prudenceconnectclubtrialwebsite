@@ -1,13 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PortalGate, PortalShell } from "@/components/portal/ui";
-import { ProfileCard } from "@/components/portal/member";
+import { BugReportPanel, ProfileCard } from "@/components/portal/member";
 import { siteHead } from "@/components/site/page";
-import {
-  AnnouncementComposer,
-  AttendancePanel,
-  DutyAssignmentPanel,
-  InboxPanel,
-} from "@/components/portal/director";
+import { AttendancePanel, InboxPanel } from "@/components/portal/director";
+import { AnnouncementManager, DutyManager, SessionManager } from "@/components/portal/staff";
 
 export const Route = createFileRoute("/portal/director")({
   head: () => ({
@@ -25,12 +21,25 @@ export const Route = createFileRoute("/portal/director")({
 function DirectorPortal() {
   return (
     <PortalGate portal="director">
-      <PortalShell portal="director" title="Director portal">
+      <PortalShell
+        portal="director"
+        title="Director portal"
+        sections={[
+          "Message inbox",
+          "Sessions",
+          "Attendance marking",
+          "Duties",
+          "Announcements",
+          "Report a problem",
+        ]}
+      >
         <ProfileCard />
         <InboxPanel />
+        <SessionManager />
         <AttendancePanel />
-        <DutyAssignmentPanel />
-        <AnnouncementComposer />
+        <DutyManager />
+        <AnnouncementManager />
+        <BugReportPanel />
       </PortalShell>
     </PortalGate>
   );

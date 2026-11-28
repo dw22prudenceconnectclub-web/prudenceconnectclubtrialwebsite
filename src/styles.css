@@ -79,3 +79,50 @@ a { text-decoration: none; }
 button,a,input,textarea { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
 ::selection { background: var(--gold); color: var(--gold-foreground); }
+
+
+/* Portal glass surfaces. Glass is used only where a surface sits over the gradient backdrop. */
+.portal-bg {
+  background:
+    radial-gradient(900px 520px at 92% -8%, color-mix(in oklch, var(--gold) 24%, transparent), transparent 62%),
+    radial-gradient(820px 620px at -8% 12%, color-mix(in oklch, var(--primary) 30%, transparent), transparent 62%),
+    radial-gradient(700px 520px at 60% 110%, color-mix(in oklch, var(--primary) 18%, transparent), transparent 62%),
+    var(--background);
+  background-attachment: fixed;
+}
+.glass-card {
+  background: color-mix(in oklch, var(--card) 66%, transparent);
+  border: 1px solid color-mix(in oklch, var(--foreground) 11%, transparent);
+  border-radius: 20px;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 12px 40px oklch(.2 .05 258 / .1), inset 0 1px 0 oklch(1 0 0 / .3);
+}
+.glass-inset {
+  background: color-mix(in oklch, var(--card) 58%, transparent);
+  border: 1px solid color-mix(in oklch, var(--foreground) 9%, transparent);
+  border-radius: 14px;
+}
+.glass-bar {
+  background: color-mix(in oklch, var(--background) 72%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+.chip-glass {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--foreground);
+  background: color-mix(in oklch, var(--card) 60%, transparent);
+  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent);
+  transition: border-color .2s, transform .2s;
+}
+a.chip-glass:hover { border-color: var(--gold); transform: translateY(-1px); }
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-card, .glass-inset, .glass-bar { background: var(--card); }
+}
+@media (prefers-reduced-motion: reduce) { .chip-glass { transition: none; } }

@@ -90,13 +90,22 @@ export function PortalGate({ portal, children }: { portal: Portal; children: Rea
   return <>{children}</>;
 }
 
+export const slug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 export function PortalShell({
   portal,
   title,
+  sections = [],
   children,
 }: {
   portal: Portal;
   title: string;
+  /** Panel titles to list as in-page shortcuts. */
+  sections?: string[];
   children: ReactNode;
 }) {
   const { profile } = useAuth();
@@ -106,7 +115,7 @@ export function PortalShell({
     (p) => profile && canAccess(profile.role, p),
   );
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="portal-bg min-h-screen text-foreground">
       {demo && (
         <div
           role="status"
@@ -124,7 +133,7 @@ export function PortalShell({
           </button>
         </div>
       )}
-      <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
+      <header className="glass-bar sticky top-0 z-20">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2">
             <img
@@ -162,6 +171,15 @@ export function PortalShell({
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8">
         <h1 className="font-display text-3xl">{title}</h1>
+        {sections.length > 0 && (
+          <nav aria-label="Jump to a section" className="mt-4 flex flex-wrap gap-2">
+            {sections.map((name) => (
+              <a key={name} href={`#${slug(name)}`} className="chip-glass">
+                {name}
+              </a>
+            ))}
+          </nav>
+        )}
         <div className="mt-6 grid gap-5">{children}</div>
       </main>
     </div>
@@ -178,7 +196,7 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="border-t border-border py-5">
+    <section id={slug(title)} className="glass-card scroll-mt-24 p-5 sm:p-6">
       <h2 className="font-display text-lg">{title}</h2>
       {note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}
       <div className="mt-4">{children}</div>

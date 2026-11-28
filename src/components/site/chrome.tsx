@@ -16,7 +16,7 @@ export const publicNavItems: NavItem[] = [
   { to: "/about", label: "About" },
   { to: "/events", label: "Events" },
   { to: "/collabs", label: "Collaborate" },
-  ...(media.some((item) => item.url) ? [{ to: "/media" as const, label: "Media" }] : []),
+  { to: "/media" as const, label: "Media" },
   ...(board.some((person) => person.name) ? [{ to: "/board" as const, label: "Board" }] : []),
   { to: "/join", label: "Participate" },
   { to: "/help", label: "Help" },

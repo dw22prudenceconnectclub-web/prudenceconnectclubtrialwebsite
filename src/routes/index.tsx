@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/chrome";
+import { IntroSplash } from "@/components/site/intro";
 import { siteHead } from "@/components/site/page";
 import { Hero, Stats } from "@/components/site/sections";
 import { useToday } from "@/hooks/use-site-effects";
@@ -25,29 +26,32 @@ function Index() {
   const today = useToday();
   return (
     <SiteLayout>
-      <Hero today={today} />
-      <Stats />
-      <section className="section" aria-labelledby="explore-heading">
-        <div className="site-container">
-          <div className="section-heading reveal">
-            <div>
-              <div className="eyebrow">Explore</div>
-              <h2 id="explore-heading">Find your way around.</h2>
+      <IntroSplash />
+      <div id="home-content" className="intro-after">
+        <Hero today={today} />
+        <Stats />
+        <section className="section" aria-labelledby="explore-heading">
+          <div className="site-container">
+            <div className="section-heading reveal">
+              <div>
+                <div className="eyebrow">Explore</div>
+                <h2 id="explore-heading">Find your way around.</h2>
+              </div>
+              <p className="section-intro">
+                Each part of the club has its own page, so you can get straight to what you need.
+              </p>
             </div>
-            <p className="section-intro">
-              Each part of the club has its own page, so you can get straight to what you need.
-            </p>
+            <div className="home-links">
+              {links.map((link) => (
+                <Link className="home-link" to={link.to} key={link.to}>
+                  <h2>{link.title}</h2>
+                  <p>{link.text}</p>
+                </Link>
+              ))}
+            </div>
           </div>
-          <div className="home-links">
-            {links.map((link) => (
-              <Link className="home-link" to={link.to} key={link.to}>
-                <h2>{link.title}</h2>
-                <p>{link.text}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </SiteLayout>
   );
 }

@@ -1,15 +1,28 @@
 import { supabase } from "./supabase";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   Announcement,
   AnnouncementCategory,
+  AttachmentKind,
   AttendanceRow,
   AttendanceStatus,
+  BugReport,
+  BugStatus,
+  ClubSession,
   Duty,
+  DutyAttachment,
+  DutyEvent,
   DutyStatus,
+  HandoverCandidate,
+  HealthCheck,
+  MediaItem,
+  MediaKind,
   Message,
   Profile,
   Role,
   ProfileStatus,
+  SessionStatus,
+  Urgency,
 } from "./portal-types";
 
 const profileColumns =
@@ -200,6 +213,13 @@ export async function deleteAnnouncement(id: string) {
   if (isDemoMode()) return (await demo()).deleteAnnouncement(id);
   done(await db().from("announcements").delete().eq("id", id));
 }
+export async function updateAnnouncement(
+  id: string,
+  input: { title: string; body: string; category: AnnouncementCategory },
+) {
+  if (isDemoMode()) return (await demo()).updateAnnouncement(id, input);
+  done(await db().from("announcements").update(input).eq("id", id));
+}
 
 // Duties
 export async function listDuties() {
@@ -208,14 +228,24 @@ export async function listDuties() {
     await db().from("duties").select("*").order("created_at", { ascending: false }).limit(200),
   );
 }
-export async function createDuty(input: {
+export type DutyInput = {
   title: string;
   details: string;
   assignee_id: string;
   due_date: string | null;
-}) {
+  due_time: string | null;
+  urgency: Urgency;
+};
+/** Returns the new duty id so attachments can be added straight away. */
+export async function createDuty(input: DutyInput): Promise<string> {
   if (isDemoMode()) return (await demo()).createDuty(input);
-  done(await db().from("duties").insert(input));
+  const { data, error } = await loose().from("duties").insert(input).select("id").single();
+  if (error) throw new Error(error.message);
+  return (data as { id: string }).id;
+}
+export async function updateDuty(id: string, input: Omit<DutyInput, "assignee_id">) {
+  if (isDemoMode()) return (await demo()).updateDuty(id, input);
+  done(await loose().from("duties").update(input).eq("id", id));
 }
 export async function setDutyStatus(id: string, status: DutyStatus) {
   if (isDemoMode()) return (await demo()).setDutyStatus(id, status);
@@ -291,5 +321,208 @@ export async function listPublicBoard() {
   if (isDemoMode()) return (await demo()).listPublicBoard();
   return rows<{ full_name: string; rank_title: string }>(
     await db().from("public_board").select("full_name, rank_title").order("rank_title"),
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Portal v2. These tables arrived after the generated Supabase types, so they use an untyped client
+// handle. Row shapes are declared in portal-types.ts and every write is re-checked by RLS/RPCs.
+// ---------------------------------------------------------------------------------------------
+function loose() {
+  return db() as unknown as SupabaseClient;
+}
+
+// Messages: a sender may edit or withdraw while unanswered; staff may remove any message.
+export async function updateMessage(id: string, input: { topic: string | null; body: string }) {
+  if (isDemoMode()) return (await demo()).updateMessage(id, input);
+  done(await loose().from("messages").update(input).eq("id", id));
+}
+export async function deleteMessage(id: string) {
+  if (isDemoMode()) return (await demo()).deleteMessage(id);
+  done(await loose().from("messages").delete().eq("id", id));
+}
+
+// Duty attachments (https links only)
+export async function listDutyAttachments() {
+  if (isDemoMode()) return (await demo()).listDutyAttachments();
+  return rows<DutyAttachment>(
+    await loose().from("duty_attachments").select("*").order("created_at").limit(500),
+  );
+}
+export async function addDutyAttachment(input: {
+  duty_id: string;
+  kind: AttachmentKind;
+  label: string;
+  url: string;
+}) {
+  if (isDemoMode()) return (await demo()).addDutyAttachment(input);
+  done(await loose().from("duty_attachments").insert(input));
+}
+export async function updateDutyAttachment(
+  id: string,
+  input: { kind: AttachmentKind; label: string; url: string },
+) {
+  if (isDemoMode()) return (await demo()).updateDutyAttachment(id, input);
+  done(await loose().from("duty_attachments").update(input).eq("id", id));
+}
+export async function removeDutyAttachment(id: string) {
+  if (isDemoMode()) return (await demo()).removeDutyAttachment(id);
+  done(await loose().from("duty_attachments").delete().eq("id", id));
+}
+
+// Duty handover ("cancellation"): reason required, another approved member selected.
+export async function listHandoverCandidates() {
+  if (isDemoMode()) return (await demo()).listHandoverCandidates();
+  const result = await loose().rpc("duty_handover_candidates");
+  if (result.error) throw new Error(result.error.message);
+  return (result.data ?? []) as HandoverCandidate[];
+}
+export async function handOverDuty(id: string, newAssignee: string, reason: string) {
+  if (isDemoMode()) return (await demo()).handOverDuty(id, newAssignee, reason);
+  done(
+    await loose().rpc("hand_over_duty", {
+      duty: id,
+      new_assignee: newAssignee,
+      reason_text: reason,
+    }),
+  );
+}
+export async function listDutyEvents() {
+  if (isDemoMode()) return (await demo()).listDutyEvents();
+  return rows<DutyEvent>(
+    await loose()
+      .from("duty_events")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(500),
+  );
+}
+
+// Sessions
+export async function listSessions() {
+  if (isDemoMode()) return (await demo()).listSessions();
+  return rows<ClubSession>(
+    await loose()
+      .from("sessions")
+      .select("*")
+      .order("session_date", { ascending: false })
+      .limit(200),
+  );
+}
+export async function createSession(input: {
+  title: string;
+  session_date: string;
+  status: SessionStatus;
+  note: string;
+}) {
+  if (isDemoMode()) return (await demo()).createSession(input);
+  done(await loose().from("sessions").insert(input));
+}
+export async function updateSession(
+  id: string,
+  input: { title: string; session_date: string; status: SessionStatus; note: string },
+) {
+  if (isDemoMode()) return (await demo()).updateSession(id, input);
+  done(await loose().from("sessions").update(input).eq("id", id));
+}
+export async function deleteSession(id: string) {
+  if (isDemoMode()) return (await demo()).deleteSession(id);
+  done(await loose().from("sessions").delete().eq("id", id));
+}
+
+// Bug reports: any approved user files one; admins triage.
+export async function submitBugReport(input: { title: string; details: string; page: string }) {
+  if (isDemoMode()) return (await demo()).submitBugReport(input);
+  done(await loose().from("bug_reports").insert(input));
+}
+export async function listBugReports() {
+  if (isDemoMode()) return (await demo()).listBugReports();
+  return rows<BugReport>(
+    await loose()
+      .from("bug_reports")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200),
+  );
+}
+export async function setBugStatus(id: string, status: BugStatus) {
+  if (isDemoMode()) return (await demo()).setBugStatus(id, status);
+  done(await loose().from("bug_reports").update({ status }).eq("id", id));
+}
+export async function deleteBugReport(id: string) {
+  if (isDemoMode()) return (await demo()).deleteBugReport(id);
+  done(await loose().from("bug_reports").delete().eq("id", id));
+}
+
+// Media (videos and reels) managed from the admin portal. The public site reads published items only.
+export async function listPublishedMedia() {
+  if (isDemoMode()) return (await demo()).listPublishedMedia();
+  return rows<MediaItem>(
+    await loose()
+      .from("media_items")
+      .select("*")
+      .eq("published", true)
+      .order("created_at", { ascending: false })
+      .limit(100),
+  );
+}
+export async function listAllMedia() {
+  if (isDemoMode()) return (await demo()).listAllMedia();
+  return rows<MediaItem>(
+    await loose()
+      .from("media_items")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200),
+  );
+}
+export type MediaInput = {
+  title: string;
+  kind: MediaKind;
+  url: string;
+  thumbnail_url: string | null;
+  published: boolean;
+};
+export async function createMedia(input: MediaInput) {
+  if (isDemoMode()) return (await demo()).createMedia(input);
+  done(await loose().from("media_items").insert(input));
+}
+export async function updateMedia(id: string, input: MediaInput) {
+  if (isDemoMode()) return (await demo()).updateMedia(id, input);
+  done(await loose().from("media_items").update(input).eq("id", id));
+}
+export async function deleteMedia(id: string) {
+  if (isDemoMode()) return (await demo()).deleteMedia(id);
+  done(await loose().from("media_items").delete().eq("id", id));
+}
+
+/**
+ * Website health, measured honestly: one lightweight read per table from this browser, with timing.
+ * It proves the backend is reachable and the signed-in role can read each table. It is not uptime
+ * monitoring and says nothing about the public hosting.
+ */
+export async function getWebsiteHealth(): Promise<HealthCheck[]> {
+  if (isDemoMode()) return (await demo()).getWebsiteHealth();
+  const client = loose();
+  const tables = [
+    "profiles",
+    "announcements",
+    "duties",
+    "attendance",
+    "messages",
+    "sessions",
+    "bug_reports",
+  ];
+  return Promise.all(
+    tables.map(async (name): Promise<HealthCheck> => {
+      const start = performance.now();
+      const { error } = await client.from(name).select("*", { count: "exact", head: true });
+      return {
+        name,
+        ok: !error,
+        ms: Math.round(performance.now() - start),
+        error: error?.message ?? "",
+      };
+    }),
   );
 }

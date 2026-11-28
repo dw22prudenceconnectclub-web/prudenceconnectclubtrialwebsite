@@ -42,7 +42,7 @@ TanStack Start + TanStack Router (file routes), React 19, Tailwind 4, shadcn/Rad
 ## Status
 Done: formal redesign; participate wording; calendar export; sign-in + request access with registration enabled; role-gated member/director/admin portals; split public routes; dev-only demo backend; rank-based public board; help page; date-derived event status; hosted backend connection and deployment adapter added by the owner through Lovable; aligned `user_roles` schema in both migration paths; duplicate route/section headings removed; SVG gear hydration mismatch fixed; demo flag persisted in session storage so it survives portal navigation.
 Checks after reconciling the Lovable commits (2026-11-28): `npm test` 39/39, `npx tsc --noEmit` clean, `npx eslint src` 0 errors (12 existing fast-refresh warnings), `npm run build` succeeds with no `portal-api.demo` chunk or demo account strings. Real-browser pass: all nine public routes load without console errors; demo admin/director/member/pending-approval flows and the name-and-grade registration form were verified in Chromium.
-Owner-confirmed: consent approved for student registration (2026-11-28); name and grade only, no profile photos. Not independently verified: school/advisor sign-off, the live Lovable Cloud connection, RLS with a non-admin account, and the live deployment.
+Owner-confirmed: consent approved for student registration (2026-11-28); name and grade only, no profile photos; first-admin email recorded in `SUPABASE_SETUP.md`. Not independently verified: first-admin promotion, school/advisor sign-off, the live Lovable Cloud connection, RLS with a non-admin account, and the live deployment.
 Still TODO in `PLACEHOLDERS.md`: board/media/social/contact details, event times/venues, participation endpoint, Supabase keys in this checkout. Event dates in `club.ts` are assumed (Oct–Nov 2026); status is derived from today after mount.
 
 ## Task list (finish UI first, then backend)
@@ -58,5 +58,13 @@ Still TODO in `PLACEHOLDERS.md`: board/media/social/contact details, event times
 
 List status: 1–5, 7 and 8 are implemented and browser-checked; the registration/consent part of 6 is done but contact details are still missing; item 9 is connected but needs first-admin confirmation and a non-admin RLS check. See `SUPABASE_SETUP.md` and `PLACEHOLDERS.md`.
 
+Portal v2 (uncommitted at time of writing, 2026-11-28): migration `supabase/migrations/20261128020000_portal_v2.sql` (sessions, duty urgency/time/attachments/handover log, announcement + message edit/remove, bug reports, media_items) is NOT yet applied to any database. UI is wired for all three portals: member (`member.tsx`, `duties.tsx`), director and admin share `staff.tsx` (DutyManager, AnnouncementManager, SessionManager) plus `director.tsx` (inbox, attendance incl. sessions); admin-only tools in `admin-tools.tsx` (MediaManager, BugTriage, HealthPanel). Public `/media` merges `club.ts` media with published `media_items`. Glass surfaces: `.glass-card`, `.glass-inset`, `.glass-bar`, `.chip-glass`, `.portal-bg` in `styles.css`. Checks: tsc clean, eslint 0 errors, 44/44 tests, build OK. Not browser-tested: the new panels, the glass styling, and anything against a real database.
+
 ## Working style the owner wants
 Direct, evidence-based, flag assumptions and security issues, challenge weak reasoning, no fluff, no invented facts or links. Prefer shipping over planning, but keep it correct. Say what you verified versus assumed.
+
+## Home splash (browser-checked 2026-11-28)
+- Home opens on a full-screen gold and navy wordmark: `src/components/site/intro.tsx`, `src/lib/intro.ts`, styles in `src/site.css` under "Splash intro".
+- The site slides up over the splash as you scroll. The header appears once the splash is mostly scrolled past.
+- Fixed: shadow smudge on the splash footer, and the hero top line hidden under the header on phones.
+- Still empty in `src/data/club.ts`: contact details, board names and real media.

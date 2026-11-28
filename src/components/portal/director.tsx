@@ -6,33 +6,18 @@ import { completedEvents } from "@/data/portal";
 import { useToday } from "@/hooks/use-site-effects";
 import { useAction, useLoad } from "@/hooks/use-load";
 import {
-  createAnnouncement,
-  createDuty,
-  deleteAnnouncement,
-  deleteDuty,
-  listAnnouncements,
+  deleteMessage,
   listAttendance,
-  listDuties,
+  listSessions,
   listMessages,
   listProfiles,
   replyToMessage,
   saveAttendance,
-  setDutyStatus,
 } from "@/lib/portal-api";
-import {
-  categoryLabels,
-  dutyStatuses,
-  formatDay,
-  formatStamp,
-  labelFor,
-  type AnnouncementCategory,
-  type AttendanceStatus,
-  type DutyStatus,
-} from "@/lib/portal-types";
+import { formatDay, formatStamp, type AttendanceStatus } from "@/lib/portal-types";
 import { downloadText, interactSheetCsv } from "@/lib/interact-sheet";
 import { eventSlug } from "@/lib/calendar";
 
-const categories: AnnouncementCategory[] = ["session", "event", "general"];
 const markOptions: { value: AttendanceStatus | ""; label: string }[] = [
   { value: "", label: "Not marked" },
   { value: "present", label: "Present" },
@@ -99,9 +84,25 @@ export function InboxPanel() {
                     setReplies((current) => ({ ...current, [message.id]: e.target.value }))
                   }
                 />
-                <Button type="submit" size="sm" variant="gold" disabled={action.busy}>
-                  {action.busy ? "Sending…" : "Send reply"}
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="submit" size="sm" variant="gold" disabled={action.busy}>
+                    {action.busy ? "Sending…" : "Send reply"}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={action.busy}
+                    onClick={() =>
+                      void action.run(async () => {
+                        await deleteMessage(message.id);
+                        await reload();
+                      })
+                    }
+                  >
+                    Remove message
+                  </Button>
+                </div>
               </form>
             </li>
           ))}
@@ -113,7 +114,13 @@ export function InboxPanel() {
 
 export function AttendancePanel() {
   const today = useToday();
-  const options = completedEvents(today ?? "");
+  const { data: sessions } = useLoad(listSessions, []);
+  const options = [
+    ...completedEvents(today ?? "").map((event) => ({ title: event.title, date: event.date })),
+    ...sessions
+      .filter((s) => s.status !== "cancelled" && s.status !== "postponed")
+      .map((s) => ({ title: s.title, date: s.session_date })),
+  ];
   const [choice, setChoice] = useState("");
   const selected = options.find((event) => `${event.title}|${event.date}` === choice) ?? null;
   const { data: profiles } = useLoad(listProfiles, []);
@@ -200,7 +207,7 @@ export function AttendancePanel() {
           value={choice}
           onChange={(e) => setChoice(e.target.value)}
         >
-          <option value="">Choose a completed event</option>
+          <option value="">Choose an event or session</option>
           {options.map((event) => (
             <option key={`${event.title}|${event.date}`} value={`${event.title}|${event.date}`}>
               {event.title} · {formatDay(event.date)}
@@ -266,216 +273,6 @@ export function AttendancePanel() {
             </Button>
           </div>
         </>
-      )}
-    </Panel>
-  );
-}
-
-export function DutyAssignmentPanel() {
-  const { data, loading, error, reload } = useLoad(listDuties, []);
-  const { data: profiles } = useLoad(listProfiles, []);
-  const action = useAction();
-  const assignees = profiles.filter((profile) => profile.status === "approved");
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const values = new FormData(form);
-    void action.run(async () => {
-      await createDuty({
-        title: String(values.get("title") ?? "").trim(),
-        details: String(values.get("details") ?? "").trim(),
-        assignee_id: String(values.get("assignee") ?? ""),
-        due_date: String(values.get("due") ?? "") || null,
-      });
-      form.reset();
-      await reload();
-    });
-  };
-  const change = (id: string, status: DutyStatus) =>
-    void action.run(async () => {
-      await setDutyStatus(id, status);
-      await reload();
-    });
-  const remove = (id: string) =>
-    void action.run(async () => {
-      await deleteDuty(id);
-      await reload();
-    });
-
-  return (
-    <Panel title="Duty assignment" note="Assign a duty and follow its status as members update it.">
-      <ErrorLine message={error || action.error} />
-      <form onSubmit={submit} className="mb-5 grid gap-3 rounded-lg border border-border p-4">
-        <input
-          className={fieldClass}
-          name="title"
-          placeholder="Duty title"
-          required
-          maxLength={120}
-        />
-        <textarea
-          className={fieldClass}
-          name="details"
-          placeholder="Details (optional)"
-          maxLength={1000}
-          rows={2}
-        />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <select className={fieldClass} name="assignee" required defaultValue="">
-            <option value="" disabled>
-              Assign to…
-            </option>
-            {assignees.map((person) => (
-              <option key={person.id} value={person.id}>
-                {person.full_name}
-              </option>
-            ))}
-          </select>
-          <input className={fieldClass} name="due" type="date" aria-label="Due date" />
-        </div>
-        <Button type="submit" variant="gold" disabled={action.busy || assignees.length === 0}>
-          {action.busy ? "Assigning…" : "Assign duty"}
-        </Button>
-      </form>
-      {loading ? (
-        <Empty>Loading duties…</Empty>
-      ) : data.length === 0 ? (
-        <Empty>No duties assigned yet.</Empty>
-      ) : (
-        <ul className="grid gap-3">
-          {data.map((duty) => (
-            <li
-              key={duty.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3"
-            >
-              <div>
-                <h3 className="text-sm font-medium">{duty.title}</h3>
-                <p className="text-xs text-muted-foreground">
-                  {assignees.find((person) => person.id === duty.assignee_id)?.full_name ??
-                    "Assignee unavailable"}
-                  {duty.due_date ? ` · Due ${formatDay(duty.due_date)}` : ""}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <select
-                  aria-label={`Status for ${duty.title}`}
-                  className={`${fieldClass} w-auto`}
-                  value={duty.status}
-                  disabled={action.busy}
-                  onChange={(e) => change(duty.id, e.target.value as DutyStatus)}
-                >
-                  {dutyStatuses.map((status) => (
-                    <option key={status.value} value={status.value}>
-                      {status.label}
-                    </option>
-                  ))}
-                </select>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={action.busy}
-                  onClick={() => remove(duty.id)}
-                >
-                  Delete
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
-export function AnnouncementComposer() {
-  const { data, loading, error, reload } = useLoad(listAnnouncements, []);
-  const action = useAction();
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const values = new FormData(form);
-    void action.run(async () => {
-      await createAnnouncement({
-        title: String(values.get("title") ?? "").trim(),
-        body: String(values.get("body") ?? "").trim(),
-        category: String(values.get("category") ?? "general") as AnnouncementCategory,
-      });
-      form.reset();
-      await reload();
-    });
-  };
-
-  return (
-    <Panel title="Announcements" note="Posts appear in every approved member’s portal.">
-      <ErrorLine message={error || action.error} />
-      <form onSubmit={submit} className="mb-5 grid gap-3 rounded-lg border border-border p-4">
-        <input className={fieldClass} name="title" placeholder="Title" required maxLength={120} />
-        <textarea
-          className={fieldClass}
-          name="body"
-          placeholder="Message"
-          required
-          maxLength={2000}
-          rows={3}
-        />
-        <div className="flex flex-wrap items-center gap-3">
-          <select className={`${fieldClass} w-auto`} name="category" defaultValue="general">
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {categoryLabels[category]}
-              </option>
-            ))}
-          </select>
-          <Button type="submit" variant="gold" disabled={action.busy}>
-            {action.busy ? "Posting…" : "Post announcement"}
-          </Button>
-        </div>
-      </form>
-      {loading ? (
-        <Empty>Loading announcements…</Empty>
-      ) : data.length === 0 ? (
-        <Empty>No announcements yet.</Empty>
-      ) : (
-        <ul className="grid gap-3">
-          {data.map((item) => (
-            <li
-              key={item.id}
-              className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border p-3"
-            >
-              <div>
-                <h3 className="text-sm font-medium">{item.title}</h3>
-                <p className="text-xs text-muted-foreground">
-                  {labelFor(
-                    categories.map((category) => ({
-                      value: category,
-                      label: categoryLabels[category],
-                    })),
-                    item.category,
-                  )}{" "}
-                  · {formatStamp(item.created_at)}
-                </p>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
-                  {item.body}
-                </p>
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={action.busy}
-                onClick={() =>
-                  void action.run(async () => {
-                    await deleteAnnouncement(item.id);
-                    await reload();
-                  })
-                }
-              >
-                Delete
-              </Button>
-            </li>
-          ))}
-        </ul>
       )}
     </Panel>
   );
