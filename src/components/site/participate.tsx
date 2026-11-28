@@ -68,7 +68,7 @@ export function Participate({
 
   if (status === "sent" || status === "preview") {
     return (
-      <section id="participate" className="section join-section">
+      <section className="section join-section">
         <ClubGear className="join-gear" />
         <div className="site-container join-layout">
           {heading}
@@ -101,7 +101,7 @@ export function Participate({
   }
 
   return (
-    <section id="participate" className="section join-section">
+    <section className="section join-section">
       <ClubGear className="join-gear" />
       <div className="site-container join-layout">
         {heading}

@@ -1,5 +1,4 @@
 import { useState, type KeyboardEvent } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -154,9 +153,9 @@ export function AboutStory() {
                 <strong>{current.summary}</strong>
                 <p>{current.text}</p>
                 <Button variant="outline" asChild>
-                  <Link to="/events">
+                  <a href="#events">
                     See the events record <ArrowRight />
-                  </Link>
+                  </a>
                 </Button>
               </div>
             </div>

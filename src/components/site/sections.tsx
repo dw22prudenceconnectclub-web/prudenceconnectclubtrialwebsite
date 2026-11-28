@@ -71,14 +71,14 @@ export function Hero({ today }: { today: string | null }) {
           </p>
           <div className="hero-actions">
             <Button variant="gold" asChild className="hero-button">
-              <Link to="/events">
+              <a href="#events">
                 Explore Events <ArrowRight />
-              </Link>
+              </a>
             </Button>
             <Button variant="heroOutline" asChild className="hero-button">
-              <Link to="/join" search={{ event: "" }}>
+              <a href="#participate">
                 Participate in Events <Users />
-              </Link>
+              </a>
             </Button>
           </div>
         </div>
@@ -106,7 +106,7 @@ export function Hero({ today }: { today: string | null }) {
                 {formatEventDate(next.date, { day: "numeric", month: "long", year: "numeric" })}
               </p>
               <Button variant="gold" asChild>
-                <Link to="/join" search={{ event: next.title }}>
+                <Link to="/" search={{ event: next.title }} hash="participate">
                   Register to participate <ArrowRight />
                 </Link>
               </Button>
@@ -120,19 +120,19 @@ export function Hero({ today }: { today: string | null }) {
                 already run.
               </p>
               <Button variant="gold" asChild>
-                <Link to="/events">
+                <a href="#events">
                   See all events <ArrowRight />
-                </Link>
+                </a>
               </Button>
             </div>
           )}
           <div className="hero-shortcuts">
-            <Link to="/reports">
+            <a href="#reports">
               Monthly reports <ArrowRight size={14} />
-            </Link>
-            <Link to="/awards">
+            </a>
+            <a href="#awards">
               Awards &amp; certificates <ArrowRight size={14} />
-            </Link>
+            </a>
           </div>
         </aside>
       </div>
@@ -214,7 +214,7 @@ export function About({ showHeading = true }: { showHeading?: boolean }) {
     document.getElementById(`avenue-tab-${nextAvenue.key}`)?.focus();
   };
   return (
-    <section id="about" className="section">
+    <section className="section">
       <div className="site-container about-layout">
         <div className="about-copy reveal">
           {showHeading && (
@@ -311,7 +311,7 @@ export function Events({
   const countFor = (c: Category) =>
     events.filter((e) => c === "All events" || e.category === c).length;
   return (
-    <section id="events" className="section events-section">
+    <section className="section events-section">
       <div className="site-container">
         {showHeading && (
           <div className="section-heading reveal">
@@ -389,7 +389,7 @@ export function Events({
                   {upcoming ? (
                     <>
                       <Button variant="gold" size="sm" asChild>
-                        <Link to="/join" search={{ event: event.title }}>
+                        <Link to="/" search={{ event: event.title }} hash="participate">
                           Participate <ArrowRight />
                         </Link>
                       </Button>
@@ -431,7 +431,7 @@ export function Events({
 
 export function Collaborate({ showHeading = true }: { showHeading?: boolean }) {
   return (
-    <section id="collaborate" className="section">
+    <section className="section">
       <div className="site-container">
         {showHeading && (
           <div className="section-heading reveal">
@@ -541,7 +541,7 @@ export function Media({
   const tab = picked && kinds.includes(picked) ? picked : (kinds[0] ?? "Reels");
   if (!kinds.length) return loaded && emptyNote ? <>{emptyNote}</> : null;
   return (
-    <section id="media" className="section media-section">
+    <section className="section media-section">
       <div className="site-container">
         {showHeading && (
           <div className="section-heading reveal">
@@ -624,7 +624,7 @@ export function Board() {
     .map((person) => ({ name: person.name, role: person.role, photo: person.photo }));
   if (!people.length) return null;
   return (
-    <section id="board" className="section">
+    <section className="section">
       <div className="site-container">
         <div className="section-heading reveal">
           <div>
@@ -649,7 +649,7 @@ export function PublicBoardView({
 }) {
   if (!people.length) return null;
   return (
-    <section id="board" className="section">
+    <section className="section">
       <div className="site-container">
         <div className="section-heading reveal">
           <div>

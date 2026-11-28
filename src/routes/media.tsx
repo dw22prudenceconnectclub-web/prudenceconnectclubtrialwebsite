@@ -1,32 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { SiteLayout } from "@/components/site/chrome";
-import { PageEmpty, PageHeading, siteHead } from "@/components/site/page";
-import { Media } from "@/components/site/sections";
-
-const description = "Reels and videos published by Prudence Connect Club.";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/media")({
-  head: () => siteHead("Media", description),
-  component: MediaPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/", hash: "media", replace: true });
+  },
 });
-
-function MediaPage() {
-  return (
-    <SiteLayout>
-      <PageHeading
-        eyebrow="Gallery"
-        title="The club in motion."
-        intro="Highlights from projects and events. Media loads only when you press play."
-      />
-      <Media
-        showHeading={false}
-        emptyNote={
-          <PageEmpty>
-            No reels or videos have been published yet. Official links will appear here once they
-            are approved.
-          </PageEmpty>
-        }
-      />
-    </SiteLayout>
-  );
-}

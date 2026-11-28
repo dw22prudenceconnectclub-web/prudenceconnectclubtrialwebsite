@@ -16,9 +16,9 @@
 .desktop-nav { display:flex; align-items:center; gap:28px; }
 .nav-link { position:relative; font-size:14px; font-weight:500; color:var(--hero-muted); padding-block:8px; transition:color .2s; }
 .nav-link::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .3s var(--ease); }
-.nav-link:hover, .nav-link[aria-current=page] { color:var(--gold); }
-.nav-link[aria-current=page]::after, .nav-link:hover::after { transform:scaleX(1); }
-.mobile-link[aria-current=page] { color:var(--gold); font-weight:600; }
+.nav-link:hover, .nav-link[aria-current=location] { color:var(--gold); }
+.nav-link[aria-current=location]::after, .nav-link:hover::after { transform:scaleX(1); }
+.mobile-link[aria-current=location] { color:var(--gold); font-weight:600; }
 .nav-cta { height:40px; font-size:13px; padding-inline:18px; }
 .mobile-menu-button { display:none; }
 .mobile-nav { border-top:1px solid var(--hero-border); padding:12px 24px 22px; display:grid; gap:4px; }

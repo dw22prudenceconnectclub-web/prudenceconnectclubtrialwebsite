@@ -108,7 +108,7 @@ function EventCard({
         {status === "upcoming" && (
           <>
             <Button variant="gold" size="sm" asChild>
-              <Link to="/join" search={{ event: event.title }}>
+              <Link to="/" search={{ event: event.title }} hash="participate">
                 Participate <ArrowRight />
               </Link>
             </Button>
@@ -399,7 +399,7 @@ export function EventsExplorer({
   };
 
   return (
-    <section id="events" className="section events-section">
+    <section className="section events-section">
       <div className="site-container">
         {!showHeading && <h2 className="sr-only">Event record</h2>}
         {showHeading && (

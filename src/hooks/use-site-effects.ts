@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "@tanstack/react-router";
 
 /** Today's date as YYYY-MM-DD in the visitor's timezone. Null until mounted, so SSR and hydration match. */
 export function useToday() {
@@ -35,6 +36,39 @@ export function useScrollProgress() {
     };
   }, []);
   return state;
+}
+
+/** Keeps old `/events`-style URLs useful: they land on `/#events` and scroll to the section. */
+export function useHashScroll() {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    let frame = 0;
+    const scrollToHash = (value: string) => {
+      if (frame) cancelAnimationFrame(frame);
+      if (!value || value === "#main") return;
+      const id = decodeURIComponent(value.replace(/^#/, ""));
+      // Two frames let the single-page sections settle before the browser measures the target.
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const target = document.getElementById(id);
+          if (!target) return;
+          const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+        });
+      });
+    };
+
+    // Router links change the hash with pushState, which does not emit `hashchange`.
+    scrollToHash(hash || window.location.hash);
+    const onHashChange = () => scrollToHash(window.location.hash);
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      window.removeEventListener("hashchange", onHashChange);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [hash]);
 }
 
 /** Matches the tiles that animate in (see bento.css). */
@@ -82,7 +116,7 @@ export function useTileReveal(routeKey: string) {
   }, [routeKey]);
 }
 
-/** The id of the section currently crossing the middle of the viewport. */
+/** The id of the last section whose top has passed just below the sticky header. */
 export function useActiveSection(ids: readonly string[]) {
   const key = ids.join("|");
   const [active, setActive] = useState("");
@@ -92,17 +126,28 @@ export function useActiveSection(ids: readonly string[]) {
       .map((id) => document.getElementById(id))
       .filter((element): element is HTMLElement => element !== null);
     if (!elements.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const best = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (best) setActive(best.target.id);
-      },
-      { rootMargin: "-30% 0px -60% 0px", threshold: [0, 0.25, 0.5, 1] },
-    );
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const marker = 150;
+      let current = elements[0]?.id ?? "";
+      for (const element of elements) {
+        if (element.getBoundingClientRect().top <= marker) current = element.id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, [key]);
   return active;
 }

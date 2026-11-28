@@ -1,0 +1,302 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Award, BadgeCheck, Handshake, HeartHandshake, Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Reveal } from "@/components/ui/reveal";
+import { AboutStory } from "@/components/site/about-story";
+import { EventsExplorer } from "@/components/site/events-explorer";
+import { FaqList, HelpDesk } from "@/components/site/help-desk";
+import { PageEmpty } from "@/components/site/page";
+import { Participate } from "@/components/site/participate";
+import { MonthlyReportsView } from "@/components/site/reports";
+import { Collaborate, Hero, Media, PublicBoardView, Stats } from "@/components/site/sections";
+import { awards, board, recognition } from "@/data/club";
+import { useAuth } from "@/hooks/use-auth";
+import { useLoad } from "@/hooks/use-load";
+import type { PublicSectionId } from "@/lib/site-navigation";
+import { listPublicBoard } from "@/lib/portal-api";
+
+const recognitionIcons = [BadgeCheck, Award, Handshake] as const;
+
+const exploreCards: { id: PublicSectionId; title: string; text: string }[] = [
+  {
+    id: "about",
+    title: "About the club",
+    text: "Our Avenues of Service and the Rotary partnership behind the club.",
+  },
+  { id: "events", title: "Events", text: "Every published project, workshop and initiative." },
+  { id: "collaborate", title: "Collaborate", text: "The partners we welcome and how to reach us." },
+  { id: "participate", title: "Participate", text: "Register your interest in an upcoming event." },
+  { id: "help", title: "Help", text: "Answers to common questions and how to ask us more." },
+];
+
+function ExploreSection() {
+  return (
+    <section id="explore" className="section" aria-labelledby="explore-heading">
+      <div className="site-container">
+        <div className="section-heading reveal">
+          <div>
+            <div className="eyebrow">Explore</div>
+            <h2 id="explore-heading">Everything in one place.</h2>
+          </div>
+          <p className="section-intro">
+            Scroll through the club’s work, or use the navigation to jump straight to a section.
+          </p>
+        </div>
+        <div className="home-links">
+          {exploreCards.map((card) => (
+            <a className="home-link" href={`#${card.id}`} key={card.id}>
+              <h2>{card.title}</h2>
+              <p>{card.text}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AboutSection() {
+  return (
+    <div id="about" className="anchor-section">
+      <AboutStory />
+    </div>
+  );
+}
+
+function EventsSection({ today }: { today: string }) {
+  return (
+    <div id="events" className="anchor-section">
+      <EventsExplorer today={today} />
+    </div>
+  );
+}
+
+function ReportsSection({ today }: { today: string }) {
+  return (
+    <div id="reports" className="anchor-section">
+      <MonthlyReportsView today={today} />
+    </div>
+  );
+}
+
+function AwardsSection() {
+  return (
+    <section id="awards" className="section award-section" aria-labelledby="awards-heading">
+      <div className="site-container">
+        <div className="section-heading reveal">
+          <div>
+            <div className="eyebrow">Recognition</div>
+            <h2 id="awards-heading">Awards and certificates.</h2>
+          </div>
+          <p className="section-intro">
+            Certificates mark participation; recognition marks service. Recipients are published
+            only after the secretary records them in the portal.
+          </p>
+        </div>
+
+        <div className="award-grid">
+          {recognition.map((item, index) => {
+            const Icon = recognitionIcons[index] ?? Award;
+            return (
+              <Reveal className="tile award-card" key={item.key} delay={index * 80}>
+                <span className="icon-chip icon-chip--lg">
+                  <Icon aria-hidden="true" />
+                </span>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </Reveal>
+            );
+          })}
+        </div>
+
+        <div className="award-roll">
+          <div className="section-heading reveal">
+            <div>
+              <div className="eyebrow">Published record</div>
+              <h2 id="roll-heading">The awards roll.</h2>
+            </div>
+          </div>
+          {awards.length === 0 ? (
+            <Reveal className="tile award-empty">
+              <span className="icon-chip icon-chip--lg">
+                <Lock aria-hidden="true" />
+              </span>
+              <div>
+                <h3>No awards have been published yet.</h3>
+                <p>
+                  The secretary records each award with its recipient, event and date. Until that
+                  record exists, this section stays empty rather than showing names the club has not
+                  confirmed.
+                </p>
+                <div className="award-actions">
+                  <Button variant="outline" asChild>
+                    <Link to="/login">
+                      Member sign in <ArrowRight />
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" asChild>
+                    <a href="#events">See the event record</a>
+                  </Button>
+                </div>
+              </div>
+            </Reveal>
+          ) : (
+            <ul className="award-list">
+              {awards.map((award) => (
+                <li className="tile" key={`${award.title}-${award.recipient}`}>
+                  <HeartHandshake aria-hidden="true" />
+                  <div>
+                    <h3>{award.title}</h3>
+                    <p>{award.recipient}</p>
+                    <small>
+                      {award.event} · {award.date}
+                    </small>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CollaborateSection() {
+  return (
+    <div id="collaborate" className="anchor-section">
+      <Collaborate />
+    </div>
+  );
+}
+
+function MediaSection() {
+  return (
+    <div id="media" className="anchor-section">
+      <Media
+        emptyNote={
+          <PageEmpty>
+            No reels or videos have been published yet. Official links will appear here once they
+            are approved.
+          </PageEmpty>
+        }
+      />
+    </div>
+  );
+}
+
+const staticPeople = board
+  .filter((person) => person.name)
+  .map((person) => ({ full_name: person.name, rank_title: person.role }));
+
+function BoardSection() {
+  const { configured } = useAuth();
+  const { data, loading, error } = useLoad(
+    () => (configured ? listPublicBoard() : Promise.resolve([])),
+    [],
+  );
+  const people = configured ? data : staticPeople;
+
+  return (
+    <div id="board" className="anchor-section">
+      {error && (
+        <PageEmpty>
+          The live board could not be loaded ({error}). Nothing is shown in its place.
+        </PageEmpty>
+      )}
+      {!error && configured && loading && people.length === 0 ? (
+        <PageEmpty>Loading the board…</PageEmpty>
+      ) : people.length > 0 ? (
+        <PublicBoardView people={people} />
+      ) : (
+        !error && (
+          <section className="section" aria-labelledby="board-empty-heading">
+            <PageEmpty>
+              <span id="board-empty-heading">The board has not been published yet.</span> Names
+              appear here only after an administrator approves them.
+            </PageEmpty>
+          </section>
+        )
+      )}
+    </div>
+  );
+}
+
+function ParticipateSection({
+  selected,
+  onSelectEvent,
+  today,
+}: {
+  selected: string;
+  onSelectEvent: (title: string) => void;
+  today: string;
+}) {
+  return (
+    <div id="participate" className="anchor-section">
+      <Participate selected={selected} onSelectEvent={onSelectEvent} today={today} showHeading />
+    </div>
+  );
+}
+
+function HelpSection() {
+  return (
+    <div id="help" className="anchor-section">
+      <section className="section help-section" aria-labelledby="help-desk-heading">
+        <div className="site-container">
+          <div className="section-heading reveal">
+            <div>
+              <div className="eyebrow">Help</div>
+              <h2 id="help-desk-heading">Questions, answered.</h2>
+            </div>
+            <p className="section-intro">
+              Send a message to the directors, or search the answers below about joining, approval,
+              the club record and the portal.
+            </p>
+          </div>
+          <HelpDesk />
+        </div>
+      </section>
+      <section className="section faq-section" aria-labelledby="faq-heading">
+        <div className="site-container faq-layout">
+          <div className="faq-intro">
+            <div className="eyebrow">FAQ</div>
+            <h2 id="faq-heading">Common questions.</h2>
+            <p>
+              The short answers to the things people ask most. If your question is not here, use the
+              message box above.
+            </p>
+          </div>
+          <FaqList />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** The whole public site: one document, anchored sections, no page-to-page jumps. */
+export function HomePage({
+  today,
+  selectedEvent,
+  onSelectEvent,
+}: {
+  today: string;
+  selectedEvent: string;
+  onSelectEvent: (title: string) => void;
+}) {
+  return (
+    <>
+      <Hero today={today} />
+      <Stats />
+      <ExploreSection />
+      <AboutSection />
+      <EventsSection today={today} />
+      <ReportsSection today={today} />
+      <AwardsSection />
+      <CollaborateSection />
+      <MediaSection />
+      <BoardSection />
+      <ParticipateSection selected={selectedEvent} onSelectEvent={onSelectEvent} today={today} />
+      <HelpSection />
+    </>
+  );
+}

@@ -1,42 +1,28 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ArrowRight, Instagram, Menu, X, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
-import { board, media, socialLinks } from "@/data/club";
-import { useScrollProgress } from "@/hooks/use-site-effects";
+import { socialLinks } from "@/data/club";
+import { useActiveSection, useHashScroll, useScrollProgress } from "@/hooks/use-site-effects";
+import { publicSections, publicSectionIds } from "@/lib/site-navigation";
 import { useDemoMode } from "@/hooks/use-demo-mode";
 import { useAuth } from "@/hooks/use-auth";
 
-export type SitePath =
-  | "/about"
-  | "/events"
-  | "/reports"
-  | "/awards"
-  | "/collabs"
-  | "/media"
-  | "/board"
-  | "/join"
-  | "/help";
-export type NavItem = { to: SitePath; label: string };
+export type NavItem = (typeof publicSections)[number];
 
-/** Sections with no approved content stay out of the navigation until data is added. */
-export const publicNavItems: NavItem[] = [
-  { to: "/about", label: "About" },
-  { to: "/events", label: "Events" },
-  { to: "/reports", label: "Reports" },
-  { to: "/awards", label: "Awards" },
-  { to: "/collabs", label: "Collaborate" },
-  { to: "/media" as const, label: "Media" },
-  ...(board.some((person) => person.name) ? [{ to: "/board" as const, label: "Board" }] : []),
-  { to: "/join", label: "Participate" },
-  { to: "/help", label: "Help" },
-];
+/** One source of truth for header, footer and old-route redirects. */
+export const publicNavItems: readonly NavItem[] = publicSections;
+
+function scrollToTop() {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+}
 
 export function Brand() {
   return (
-    <Link className="brand" to="/">
-      <img src={logo} alt="" width="52" height="52" />
+    <Link className="brand" to="/" hash="top">
+      <img src={logo} alt="" width="52" height={52} />
       <div>
         <div className="brand-name">Prudence Connect Club</div>
         <div className="brand-sub">Interact · District 3011</div>
@@ -45,14 +31,17 @@ export function Brand() {
   );
 }
 
-export function SiteHeader({ items, progress }: { items: NavItem[]; progress: number }) {
+export function SiteHeader({ items, progress }: { items: readonly NavItem[]; progress: number }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { pathname } = useLocation();
+  const active = useActiveSection(publicSectionIds);
   const { userId } = useAuth();
 
   useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
+    const close = () => setMenuOpen(false);
+    window.addEventListener("hashchange", close);
+    return () => window.removeEventListener("hashchange", close);
+  }, []);
+
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -73,14 +62,14 @@ export function SiteHeader({ items, progress }: { items: NavItem[]; progress: nu
         <Brand />
         <nav className="desktop-nav" aria-label="Main navigation">
           {items.map((item) => (
-            <Link
+            <a
               className="nav-link"
-              to={item.to}
-              key={item.to}
-              aria-current={pathname === item.to ? "page" : undefined}
+              href={`#${item.id}`}
+              key={item.id}
+              aria-current={active === item.id ? "location" : undefined}
             >
               {item.label}
-            </Link>
+            </a>
           ))}
           <Button variant="gold" asChild className="nav-cta">
             <Link to={userId ? "/portal" : "/login"}>
@@ -103,15 +92,15 @@ export function SiteHeader({ items, progress }: { items: NavItem[]; progress: nu
       {menuOpen && (
         <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
           {items.map((item) => (
-            <Link
+            <a
               className="mobile-link"
-              to={item.to}
-              key={item.to}
-              aria-current={pathname === item.to ? "page" : undefined}
+              href={`#${item.id}`}
+              key={item.id}
+              aria-current={active === item.id ? "location" : undefined}
               onClick={() => setMenuOpen(false)}
             >
               {item.label}
-            </Link>
+            </a>
           ))}
           <Button variant="gold" asChild>
             <Link to={userId ? "/portal" : "/login"} onClick={() => setMenuOpen(false)}>
@@ -124,7 +113,7 @@ export function SiteHeader({ items, progress }: { items: NavItem[]; progress: nu
   );
 }
 
-export function SiteFooter({ items }: { items: NavItem[] }) {
+export function SiteFooter({ items }: { items: readonly NavItem[] }) {
   const socials = [
     { key: "instagram", icon: Instagram, label: "Instagram" },
     { key: "youtube", icon: Youtube, label: "YouTube" },
@@ -144,9 +133,9 @@ export function SiteFooter({ items }: { items: NavItem[] }) {
           <nav className="footer-links" aria-label="Footer navigation">
             <h2>Explore</h2>
             {items.map((item) => (
-              <Link to={item.to} key={item.to}>
+              <a href={`#${item.id}`} key={item.id}>
                 {item.label}
-              </Link>
+              </a>
             ))}
           </nav>
           <div className="footer-contact">
@@ -185,10 +174,11 @@ export function SiteFooter({ items }: { items: NavItem[] }) {
   );
 }
 
-/** Shared public shell: skip link, header, footer and back-to-top on every page. */
+/** Shared public shell: skip link, anchor header, footer and back-to-top on the single page. */
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { progress, pastHero } = useScrollProgress();
   const demo = useDemoMode();
+  useHashScroll();
   return (
     <>
       <div className="ambient" aria-hidden="true">
@@ -208,12 +198,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main id="main">{children}</main>
       <SiteFooter items={publicNavItems} />
       {pastHero && (
-        <button
-          type="button"
-          className="to-top"
-          aria-label="Back to top"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        >
+        <button type="button" className="to-top" aria-label="Back to top" onClick={scrollToTop}>
           <ArrowUpIcon />
         </button>
       )}
@@ -221,7 +206,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   );
 }
 
-// Keeping the icon import local to the shell avoids another name collision in this file.
+// Keeping the icon local avoids another name collision in this file.
 function ArrowUpIcon() {
   return (
     <svg
