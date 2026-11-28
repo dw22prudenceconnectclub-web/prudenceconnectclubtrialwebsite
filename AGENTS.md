@@ -40,9 +40,9 @@ TanStack Start + TanStack Router (file routes), React 19, Tailwind 4, shadcn/Rad
 - Backend schema paths: `drizzle/migrations/0000_connect_secure_club_portal.sql` was applied to the owner's connected Lovable Cloud database; `supabase/migrations/*` is the aligned plain-Supabase alternative. Both use `profiles` + `user_roles` (role is NOT a column on profiles), RLS, `public_board`, RPCs `set_duty_status`, `reply_to_message`, `admin_update_profile`, and a 3-per-5-min message limit. New sign-ups are always `member` + `pending`; role/status change only via admin RPC. First-admin SQL is in `SUPABASE_SETUP.md`. Never run both paths on the same database.
 
 ## Status
-Done: formal redesign; participate wording; calendar export; sign-in + request access with registration enabled; role-gated member/director/admin portals; split public routes; dev-only demo backend; rank-based public board; help page; date-derived event status; hosted backend connection and deployment adapter added by the owner through Lovable; aligned `user_roles` schema in both migration paths.
-Checks after reconciling the Lovable commits (2026-11-28): `npx tsc --noEmit` clean, `npx eslint src` 0 errors (12 existing fast-refresh warnings), `npm run build` succeeds with no `portal-api.demo` chunk or demo account strings. `npm test` 39/39.
-Owner-confirmed: consent approved for student registration (2026-11-28); name and grade only, no profile photos. Not independently verified: school/advisor sign-off, the live Lovable Cloud connection, RLS with a non-admin account, and any real-browser pass.
+Done: formal redesign; participate wording; calendar export; sign-in + request access with registration enabled; role-gated member/director/admin portals; split public routes; dev-only demo backend; rank-based public board; help page; date-derived event status; hosted backend connection and deployment adapter added by the owner through Lovable; aligned `user_roles` schema in both migration paths; duplicate route/section headings removed; SVG gear hydration mismatch fixed; demo flag persisted in session storage so it survives portal navigation.
+Checks after reconciling the Lovable commits (2026-11-28): `npm test` 39/39, `npx tsc --noEmit` clean, `npx eslint src` 0 errors (12 existing fast-refresh warnings), `npm run build` succeeds with no `portal-api.demo` chunk or demo account strings. Real-browser pass: all nine public routes load without console errors; demo admin/director/member/pending-approval flows and the name-and-grade registration form were verified in Chromium.
+Owner-confirmed: consent approved for student registration (2026-11-28); name and grade only, no profile photos. Not independently verified: school/advisor sign-off, the live Lovable Cloud connection, RLS with a non-admin account, and the live deployment.
 Still TODO in `PLACEHOLDERS.md`: board/media/social/contact details, event times/venues, participation endpoint, Supabase keys in this checkout. Event dates in `club.ts` are assumed (Oct–Nov 2026); status is derived from today after mount.
 
 ## Task list (finish UI first, then backend)
@@ -56,7 +56,7 @@ Still TODO in `PLACEHOLDERS.md`: board/media/social/contact details, event times
 8. Replace placeholders listed in `PLACEHOLDERS.md`; add tests for new logic.
 9. Hosted backend: create/connect the project, apply one migration path, set `.env`, create the first admin, verify RLS with a non-admin account, keep the message rate limit applied. The owner has connected the database and applied the Drizzle migration; local verification is still outstanding.
 
-List status: 1–5, 7 and 8 are implemented; the registration/consent part of 6 is done but contact details are still missing; item 9 is connected but needs first-admin confirmation and a non-admin RLS check. See `SUPABASE_SETUP.md` and `PLACEHOLDERS.md`.
+List status: 1–5, 7 and 8 are implemented and browser-checked; the registration/consent part of 6 is done but contact details are still missing; item 9 is connected but needs first-admin confirmation and a non-admin RLS check. See `SUPABASE_SETUP.md` and `PLACEHOLDERS.md`.
 
 ## Working style the owner wants
 Direct, evidence-based, flag assumptions and security issues, challenge weak reasoning, no fluff, no invented facts or links. Prefer shipping over planning, but keep it correct. Say what you verified versus assumed.

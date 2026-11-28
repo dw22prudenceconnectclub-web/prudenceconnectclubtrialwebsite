@@ -19,7 +19,7 @@ function CollabsPage() {
         title="Open to collaboration."
         intro="The club welcomes partnerships that create genuine value for students and the community. No partner is listed unless it has been confirmed."
       />
-      <Collaborate />
+      <Collaborate showHeading={false} />
     </SiteLayout>
   );
 }

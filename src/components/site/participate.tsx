@@ -12,10 +12,12 @@ export function Participate({
   selected,
   onSelectEvent,
   today = "",
+  showHeading = true,
 }: {
   selected: string;
   onSelectEvent: (title: string) => void;
   today?: string;
+  showHeading?: boolean;
 }) {
   const open = upcomingEvents(today);
   const [status, setStatus] = useState<Status>("idle");
@@ -50,7 +52,7 @@ export function Participate({
     }
   }
 
-  const heading = (
+  const heading = showHeading ? (
     <div className="reveal">
       <div className="eyebrow">Participation</div>
       <h2>
@@ -62,7 +64,7 @@ export function Participate({
         <span>Small steps. Shared purpose. Real change.</span>
       </div>
     </div>
-  );
+  ) : null;
 
   if (status === "sent" || status === "preview") {
     return (

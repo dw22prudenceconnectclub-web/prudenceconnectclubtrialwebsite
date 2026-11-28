@@ -9,8 +9,8 @@
 - [x] Connect member login to the hosted backend (name and grade profiles only). Owner reports Lovable Cloud is connected; not verified from this checkout.
 - [x] Prepare portal views for completed events, next-event alerts, personal attendance and help requests.
 - [x] Connect saved attendance and help requests with server-enforced approval and roles (RLS + RPCs in the applied schema).
-- [ ] Verify signed-in use and mobile layout in a real browser.
-- [ ] Repair deployment output so the website can publish. Adapter is installed; production build must be re-checked after the Lovable commits.
+- [x] Verify signed-in demo flows in a real browser (admin, director, member and pending approval). Mobile layout still needs a device pass.
+- [x] Production build re-checked after the Lovable commits: adapter installed, no demo chunks or demo account strings. Live deployment not verified from this checkout.
 - [x] Consent approved by owner (2026-11-28). School/advisor sign-off was not independently verified here.
 - [x] Enable student registration with name and grade only.
 ## Update: rebuild, then Lovable handoff

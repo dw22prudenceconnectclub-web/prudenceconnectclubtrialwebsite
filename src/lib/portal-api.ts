@@ -53,9 +53,24 @@ type Failure = { message: string } | null;
 export function isDemoMode() {
   if (import.meta.env.DEV !== true) return false;
   if (import.meta.env["VITE_DEMO_MODE"] === "1") return true;
-  return (
-    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demo") === "1"
-  );
+  if (typeof window === "undefined") return false;
+
+  // Remember the flag for the tab so internal navigation (for example after a demo
+  // sign-in) does not silently switch back to the unconfigured live backend.
+  const flag = new URLSearchParams(window.location.search).get("demo");
+  try {
+    if (flag === "1") {
+      window.sessionStorage.setItem("pcc-demo", "1");
+      return true;
+    }
+    if (flag === "0") {
+      window.sessionStorage.removeItem("pcc-demo");
+      return false;
+    }
+    return window.sessionStorage.getItem("pcc-demo") === "1";
+  } catch {
+    return flag === "1";
+  }
 }
 
 /**

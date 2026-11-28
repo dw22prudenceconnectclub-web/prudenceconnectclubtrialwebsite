@@ -20,7 +20,7 @@ function AboutPage() {
         intro="Prudence Connect Club links the energy of students with Rotary’s tradition of service, through four Avenues of Service."
       />
       <Stats />
-      <About />
+      <About showHeading={false} />
     </SiteLayout>
   );
 }

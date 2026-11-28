@@ -171,7 +171,7 @@ export function Stats() {
   );
 }
 
-export function About() {
+export function About({ showHeading = true }: { showHeading?: boolean }) {
   const [active, setActive] = useState<string>(avenues[0].key);
   const current = avenues.find((a) => a.key === active) ?? avenues[0];
   const CurrentIcon = avenueIcons[current.key] ?? Cog;
@@ -193,8 +193,12 @@ export function About() {
     <section id="about" className="section">
       <div className="site-container about-layout">
         <div className="about-copy reveal">
-          <div className="eyebrow">About the club</div>
-          <h2>A community of young people committed to service.</h2>
+          {showHeading && (
+            <>
+              <div className="eyebrow">About the club</div>
+              <h2>A community of young people committed to service.</h2>
+            </>
+          )}
           <p>
             Prudence Connect Club is the Interact Club of Prudence School, Dwarka. Interact is
             Rotary International’s service organisation for young people, and our club links the
@@ -266,7 +270,13 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
   { id: "completed", label: "Completed" },
 ];
 
-export function Events({ today = "" }: { today?: string }) {
+export function Events({
+  today = "",
+  showHeading = true,
+}: {
+  today?: string;
+  showHeading?: boolean;
+}) {
   const [category, setCategory] = useState<Category>("All events");
   const [status, setStatus] = useState<StatusFilter>("all");
   const visible = filterEvents(category, today).filter(
@@ -279,16 +289,18 @@ export function Events({ today = "" }: { today?: string }) {
   return (
     <section id="events" className="section events-section">
       <div className="site-container">
-        <div className="section-heading reveal">
-          <div>
-            <div className="eyebrow">Programme</div>
-            <h2>Events and initiatives.</h2>
+        {showHeading && (
+          <div className="section-heading reveal">
+            <div>
+              <div className="eyebrow">Programme</div>
+              <h2>Events and initiatives.</h2>
+            </div>
+            <p className="section-intro">
+              A record of the club’s projects, webinars, workshops and competitions. Upcoming events
+              are open for participation.
+            </p>
           </div>
-          <p className="section-intro">
-            A record of the club’s projects, webinars, workshops and competitions. Upcoming events
-            are open for participation.
-          </p>
-        </div>
+        )}
         <div className="filter-row">
           <div className="chip-group" role="group" aria-label="Filter events by category">
             {categories.map((c) => (
@@ -393,19 +405,22 @@ export function Events({ today = "" }: { today?: string }) {
   );
 }
 
-export function Collaborate() {
+export function Collaborate({ showHeading = true }: { showHeading?: boolean }) {
   return (
     <section id="collaborate" className="section">
       <div className="site-container">
-        <div className="section-heading reveal">
-          <div>
-            <div className="eyebrow">Partnerships</div>
-            <h2>Open to collaboration.</h2>
+        {showHeading && (
+          <div className="section-heading reveal">
+            <div>
+              <div className="eyebrow">Partnerships</div>
+              <h2>Open to collaboration.</h2>
+            </div>
+            <p className="section-intro">
+              The club welcomes partnerships that create genuine value for students and the
+              community.
+            </p>
           </div>
-          <p className="section-intro">
-            The club welcomes partnerships that create genuine value for students and the community.
-          </p>
-        </div>
+        )}
         <div className="collab-grid">
           {collabs.map((c) => (
             <article className="collab-card reveal" key={c.name}>
@@ -466,7 +481,7 @@ function MediaTile({ item }: { item: (typeof media)[number] }) {
 
 export const hasMedia = media.some((item) => item.url);
 
-export function Media() {
+export function Media({ showHeading = true }: { showHeading?: boolean }) {
   const kinds = (["Reels", "YouTube"] as const).filter((k) =>
     media.some((m) => m.url && m.kind === k),
   );
@@ -475,15 +490,17 @@ export function Media() {
   return (
     <section id="media" className="section media-section">
       <div className="site-container">
-        <div className="section-heading reveal">
-          <div>
-            <div className="eyebrow">Gallery</div>
-            <h2>The club in motion.</h2>
+        {showHeading && (
+          <div className="section-heading reveal">
+            <div>
+              <div className="eyebrow">Gallery</div>
+              <h2>The club in motion.</h2>
+            </div>
+            <p className="section-intro">
+              Highlights from our projects and events. Media loads only when you press play.
+            </p>
           </div>
-          <p className="section-intro">
-            Highlights from our projects and events. Media loads only when you press play.
-          </p>
-        </div>
+        )}
         {kinds.length > 1 && (
           <div className="media-tabs" role="tablist" aria-label="Media type">
             {kinds.map((k) => (

@@ -7,7 +7,7 @@ Everything below is hidden or clearly labelled until real information is added i
 - **Instagram and YouTube links** (`socialLinks`): icons appear in the footer once filled in.
 - **Registration endpoint** (`participation.endpoint`): until set, the participation form says it is a preview and sends nothing.
 - **Contact details and advisor information**: needed for a Help page. None are stored yet.
-- **Event times and venues**: events have dates only, so calendar entries are all-day.
+- **Event dates, times and venues**: events have assumed dates from Oct–Nov 2026 and dates only, so calendar entries are all-day. As of 28 Nov 2026 all listed events are in the past, so the participation page correctly says no events are open. Supply real upcoming dates/times/venues in `src/data/club.ts`.
 - **Supabase keys** (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`): needed for sign-in and the portals.
 
 ## Backend setup still owned by the club

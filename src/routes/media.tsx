@@ -19,7 +19,7 @@ function MediaPage() {
         intro="Highlights from projects and events. Media loads only when you press play."
       />
       {hasMedia ? (
-        <Media />
+        <Media showHeading={false} />
       ) : (
         <PageEmpty>
           No reels or videos have been published yet. Official links will appear here once they are

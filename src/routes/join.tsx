@@ -32,6 +32,7 @@ function JoinPage() {
           void navigate({ to: "/join", search: { event: title }, replace: true });
         }}
         today={today ?? ""}
+        showHeading={false}
       />
     </SiteLayout>
   );

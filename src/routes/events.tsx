@@ -21,7 +21,7 @@ function EventsPage() {
         title="Events and initiatives."
         intro="A record of the club’s projects. Upcoming events are open for participation; past events are marked as completed."
       />
-      <Events today={today ?? ""} />
+      <Events today={today ?? ""} showHeading={false} />
     </SiteLayout>
   );
 }
