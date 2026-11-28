@@ -17,6 +17,7 @@ export type Category = (typeof categories)[number];
 export type EventStatus = "completed" | "pending";
 /** What the public events page groups by. `postponed` and `pending` are explicit, never inferred. */
 export type EventDisplayStatus = "upcoming" | "pending" | "postponed" | "completed";
+export type EventLink = { label: string; url: string };
 export type ClubEvent = {
   title: string;
   date: string;
@@ -26,6 +27,18 @@ export type ClubEvent = {
   postponed?: boolean;
   /** Set when the date is not confirmed yet; shows under Pending rather than Upcoming. */
   tentative?: boolean;
+  /** Published-only preview details. Nothing here is guessed or filled with placeholder facts. */
+  summary?: string;
+  startTime?: string;
+  endTime?: string;
+  /** End date for a published multi-day event, in YYYY-MM-DD form. */
+  endDate?: string;
+  venue?: string;
+  registrationFrom?: string;
+  registrationTo?: string;
+  deadline?: string;
+  coverImage?: string;
+  links?: EventLink[];
 };
 export const events: ClubEvent[] = [
   { title: "Project Unmute", date: "2026-10-02", category: "Service Project", status: "completed" },
@@ -78,6 +91,72 @@ export function formatEventDate(date: string, options: Intl.DateTimeFormatOption
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { ...options, timeZone: "UTC" });
 }
 
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Show a date nicely when it is a date, otherwise leave published text untouched. */
+export function displayPublishedDate(value: string) {
+  return isoDate.test(value)
+    ? formatEventDate(value, { day: "numeric", month: "long", year: "numeric" })
+    : value;
+}
+
+/** Reject javascript:, data: and protocol-relative links before they reach the DOM. */
+export function safeEventUrl(value: string | undefined, allowRelative = false) {
+  const raw = value?.trim();
+  if (!raw) return "";
+  if (allowRelative && raw.startsWith("/") && !raw.startsWith("//")) return raw;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
+export function eventSafeLinks(event: ClubEvent) {
+  return (event.links ?? [])
+    .map((link) => ({
+      label: link.label.trim() || "Open link",
+      url: safeEventUrl(link.url),
+    }))
+    .filter((link) => link.url !== "");
+}
+
+export function eventSafeCover(event: ClubEvent) {
+  return safeEventUrl(event.coverImage, true);
+}
+
+/** Only facts present in the published record become rows in the event preview. */
+export function eventDetailRows(event: ClubEvent) {
+  const rows: { label: string; value: string }[] = [
+    { label: "Date", value: displayPublishedDate(event.date) },
+    { label: "Day", value: formatEventDate(event.date, { weekday: "long" }) },
+  ];
+
+  if (event.endDate?.trim()) {
+    rows.push({ label: "Until", value: displayPublishedDate(event.endDate.trim()) });
+  }
+
+  const time = [event.startTime?.trim(), event.endTime?.trim()].filter(Boolean).join(" – ");
+  if (time) rows.push({ label: "Time", value: time });
+
+  if (event.venue?.trim()) rows.push({ label: "Venue", value: event.venue.trim() });
+
+  const window = [
+    event.registrationFrom?.trim()
+      ? `From ${displayPublishedDate(event.registrationFrom.trim())}`
+      : "",
+    event.registrationTo?.trim() ? `To ${displayPublishedDate(event.registrationTo.trim())}` : "",
+  ].filter(Boolean);
+  if (window.length > 0) rows.push({ label: "Registration", value: window.join(" · ") });
+
+  if (event.deadline?.trim()) {
+    rows.push({ label: "Deadline", value: displayPublishedDate(event.deadline.trim()) });
+  }
+
+  return rows;
+}
+
 /**
  * The status a visitor sees. `postponed` and `tentative` are only ever set by hand in the data
  * above, so a date that has passed can never be shown as upcoming and nothing is guessed.
@@ -103,7 +182,7 @@ export const eventDisplayLabels: Record<EventDisplayStatus, string> = {
   completed: "Completed",
 };
 
-/** Category + free-text search over the event record. Newest completed events come first. */
+/** Free-text search over published titles and dates. Categories are not shown on the events page. */
 export function searchEvents(query: string, category: Category = "All events", today = "") {
   const needle = query.trim().toLowerCase();
   return filterEvents(category, today).filter((event) => {
@@ -113,11 +192,7 @@ export function searchEvents(query: string, category: Category = "All events", t
       month: "long",
       year: "numeric",
     });
-    return (
-      event.title.toLowerCase().includes(needle) ||
-      event.category.toLowerCase().includes(needle) ||
-      date.toLowerCase().includes(needle)
-    );
+    return event.title.toLowerCase().includes(needle) || date.toLowerCase().includes(needle);
   });
 }
 

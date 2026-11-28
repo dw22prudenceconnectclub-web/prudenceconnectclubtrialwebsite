@@ -3,7 +3,10 @@ import {
   awards,
   boardTiers,
   calendarDays,
+  eventDetailRows,
   eventDisplayStatus,
+  eventSafeCover,
+  eventSafeLinks,
   eventStatus,
   events,
   filterEvents,
@@ -11,6 +14,7 @@ import {
   groupPublicBoard,
   monthHeading,
   monthlyReports,
+  safeEventUrl,
   searchEvents,
   shiftMonth,
   upcomingEvents,
@@ -65,13 +69,48 @@ describe("public event browser", () => {
     expect(eventDisplayStatus(quiz, "2026-11-28")).toBe("completed");
   });
 
-  it("searches by title, category and date without changing the record", () => {
-    expect(searchEvents("quiz", "All events", "2026-11-27").map((e) => e.title)).toContain(
-      "Quiz O Mania",
+  it("searches by title and date without changing the record", () => {
+    expect(searchEvents("cyber", "All events", "2026-11-27").map((e) => e.title)).toContain(
+      "CyberQuest",
     );
-    expect(searchEvents("webinar", "Webinar", "2026-11-28").length).toBeGreaterThan(0);
     expect(searchEvents("27 November 2026", "All events", "2026-11-27")).toHaveLength(1);
     expect(events).toHaveLength(13);
+  });
+
+  it("only shows published details and safe links in the event popup", () => {
+    const detailed: ClubEvent = {
+      ...quiz,
+      startTime: "10:00",
+      endTime: "11:30",
+      venue: "School auditorium",
+      registrationFrom: "2026-11-01",
+      deadline: "2026-11-26",
+      coverImage: "/covers/quiz.jpg",
+      links: [
+        { label: "Form", url: "https://example.com/form" },
+        { label: "Unsafe", url: "javascript:alert(1)" },
+      ],
+    };
+    expect(eventDetailRows(detailed).map((row) => row.label)).toEqual([
+      "Date",
+      "Day",
+      "Time",
+      "Venue",
+      "Registration",
+      "Deadline",
+    ]);
+    expect(eventDetailRows(detailed).find((row) => row.label === "Time")?.value).toBe(
+      "10:00 – 11:30",
+    );
+    expect(eventSafeLinks(detailed)).toEqual([{ label: "Form", url: "https://example.com/form" }]);
+    expect(eventSafeCover(detailed)).toBe("/covers/quiz.jpg");
+    expect(safeEventUrl("SUPABASE_SECRET_KEY")).toBe("");
+  });
+
+  it("keeps the popup honest when no extra details are published", () => {
+    expect(eventDetailRows(quiz).map((row) => row.label)).toEqual(["Date", "Day"]);
+    expect(eventSafeLinks(quiz)).toEqual([]);
+    expect(eventSafeCover(quiz)).toBe("");
   });
 
   it("builds monthly reports only from completed events", () => {

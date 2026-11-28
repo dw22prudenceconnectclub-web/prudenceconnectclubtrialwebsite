@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  ExternalLink,
   RotateCcw,
   Search,
   X,
@@ -18,10 +19,12 @@ import { AddAllUpcoming, AskDirectors } from "@/components/site/event-actions";
 import { downloadIcs, eventSlug, googleCalendarUrl } from "@/lib/calendar";
 import {
   calendarDays,
-  categories,
   eventDisplayLabels,
   eventDisplayOrder,
   eventDisplayStatus,
+  eventDetailRows,
+  eventSafeCover,
+  eventSafeLinks,
   events,
   formatEventDate,
   monthHeading,
@@ -29,7 +32,6 @@ import {
   searchEvents,
   shiftMonth,
   type CalendarDay,
-  type Category,
   type ClubEvent,
   type EventDisplayStatus,
 } from "@/data/club";
@@ -55,14 +57,22 @@ function statusIcon(status: EventDisplayStatus) {
 }
 
 const emptyCopy: Record<StatusFilter, string> = {
-  all: "No events match your search. Try a shorter word or a different category.",
+  all: "No events match your search. Try a shorter word or a different status.",
   upcoming: "No confirmed upcoming events yet. The board adds a date here once it is approved.",
   pending: "No events are waiting on a date right now.",
   postponed: "No events are currently postponed.",
   completed: "No completed events match these filters.",
 };
 
-function EventCard({ event, status }: { event: ClubEvent; status: EventDisplayStatus }) {
+function EventCard({
+  event,
+  status,
+  onOpen,
+}: {
+  event: ClubEvent;
+  status: EventDisplayStatus;
+  onOpen: (event: ClubEvent) => void;
+}) {
   const longDate = formatEventDate(event.date, {
     weekday: "short",
     day: "numeric",
@@ -82,12 +92,19 @@ function EventCard({ event, status }: { event: ClubEvent; status: EventDisplaySt
             {statusIcon(status)}
             {eventDisplayLabels[status]}
           </span>
-          <span className="ev-cat">{event.category}</span>
         </div>
         <h3>{event.title}</h3>
         <p className="ev-when">{longDate}</p>
       </div>
       <div className="ev-actions">
+        <button
+          type="button"
+          className="ev-detail-btn"
+          onClick={() => onOpen(event)}
+          aria-label={`View details for ${event.title}`}
+        >
+          Details <ArrowRight aria-hidden="true" />
+        </button>
         {status === "upcoming" && (
           <>
             <Button variant="gold" size="sm" asChild>
@@ -130,10 +147,12 @@ function CalendarEventChip({
   event,
   status,
   onSelect,
+  onOpen,
 }: {
   event: ClubEvent;
   status: EventDisplayStatus;
   onSelect: () => void;
+  onOpen: (event: ClubEvent) => void;
 }) {
   const date = formatEventDate(event.date, {
     weekday: "long",
@@ -146,9 +165,12 @@ function CalendarEventChip({
       type="button"
       className="cal-event"
       data-status={status}
-      title={`${event.title} — ${date}`}
-      onClick={onSelect}
-      aria-label={`${event.title}, ${eventDisplayLabels[status]}, ${event.category}, ${date}`}
+      title={`${event.title} — ${date}. View details`}
+      onClick={() => {
+        onSelect();
+        onOpen(event);
+      }}
+      aria-label={`${event.title}, ${eventDisplayLabels[status]}, ${date}. View details`}
     >
       <span className="cal-event-dot" aria-hidden="true" />
       <span className="cal-event-name">{event.title}</span>
@@ -156,9 +178,100 @@ function CalendarEventChip({
   );
 }
 
+/** Accessible preview opened from a calendar marker. It renders only published fields. */
+function EventDialogContent({
+  event,
+  status,
+  onClose,
+}: {
+  event: ClubEvent;
+  status: EventDisplayStatus;
+  onClose: () => void;
+}) {
+  const rows = eventDetailRows(event);
+  const cover = eventSafeCover(event);
+  const links = eventSafeLinks(event);
+  const longDate = formatEventDate(event.date, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  return (
+    <div className="ev-dialog-inner">
+      <div className="ev-dialog-head">
+        <div>
+          <span className="pill status" data-status={status}>
+            {statusIcon(status)}
+            {eventDisplayLabels[status]}
+          </span>
+          <h2 id="event-dialog-title">{event.title}</h2>
+          <time dateTime={event.date}>{longDate}</time>
+        </div>
+        <button
+          type="button"
+          className="ev-dialog-close"
+          onClick={onClose}
+          aria-label="Close event details"
+        >
+          <X aria-hidden="true" />
+        </button>
+      </div>
+
+      {cover && <img className="ev-dialog-cover" src={cover} alt="" loading="lazy" />}
+
+      {event.summary?.trim() && <p className="ev-dialog-summary">{event.summary.trim()}</p>}
+
+      <dl className="ev-dialog-facts">
+        {rows.map((row) => (
+          <div key={row.label}>
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {links.length > 0 ? (
+        <div className="ev-dialog-links">
+          <span className="tile-label">Published links</span>
+          {links.map((link) => (
+            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
+              {link.label}
+              <ExternalLink aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      ) : (
+        <p className="ev-dialog-note">No links have been published for this event.</p>
+      )}
+
+      {status === "upcoming" && (
+        <div className="ev-dialog-calendar">
+          <span className="tile-label">Add to calendar</span>
+          <div className="calendar-links">
+            <CalendarPlus aria-hidden="true" />
+            <a href={googleCalendarUrl(event)} target="_blank" rel="noopener noreferrer">
+              Google
+            </a>
+            <button
+              type="button"
+              onClick={() => downloadIcs(`${eventSlug(event.title)}.ics`, [event])}
+            >
+              Apple / Outlook
+            </button>
+          </div>
+        </div>
+      )}
+
+      <p className="ev-dialog-foot">Only details published by the club appear here.</p>
+    </div>
+  );
+}
+
 /**
- * Public event browser: a real month calendar with a selected-day agenda, plus search, category
- * chips and the four status groups. Everything is derived from the same published event record;
+ * Public event browser: a real month calendar with a selected-day agenda, search, status groups
+ * and an accessible detail popup. Everything is derived from the same published event record;
  * postponed events stay out of dated cells because their next date is not known.
  */
 export function EventsExplorer({
@@ -169,13 +282,14 @@ export function EventsExplorer({
   showHeading?: boolean;
 }) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<Category>("All events");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [month, setMonth] = useState(() =>
     monthKeyOf(searchEvents("", "All events", "")[0]?.date ?? "2026-01-01"),
   );
   const [pickedDate, setPickedDate] = useState("");
+  const [detailEvent, setDetailEvent] = useState<ClubEvent | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -198,29 +312,36 @@ export function EventsExplorer({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const inCategory = useMemo(() => searchEvents(query, category, today), [query, category, today]);
+  const openDetail = (event: ClubEvent) => {
+    if (eventDisplayStatus(event, today) !== "postponed" && event.date) setPickedDate(event.date);
+    setDetailEvent(event);
+    dialogRef.current?.showModal();
+  };
+  const closeDetail = () => dialogRef.current?.close();
+
+  const found = useMemo(() => searchEvents(query, "All events", today), [query, today]);
   const counts = useMemo(() => {
     const base: Record<StatusFilter, number> = {
-      all: inCategory.length,
+      all: found.length,
       upcoming: 0,
       pending: 0,
       postponed: 0,
       completed: 0,
     };
-    for (const event of inCategory) base[eventDisplayStatus(event, today)] += 1;
+    for (const event of found) base[eventDisplayStatus(event, today)] += 1;
     return base;
-  }, [inCategory, today]);
+  }, [found, today]);
 
   const visible = useMemo(() => {
     const list =
       status === "all"
-        ? inCategory
-        : inCategory.filter((event) => eventDisplayStatus(event, today) === status);
+        ? found
+        : found.filter((event) => eventDisplayStatus(event, today) === status);
     const soonestFirst = status === "upcoming" || status === "pending";
     return [...list].sort((a, b) =>
       soonestFirst ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date),
     );
-  }, [inCategory, status, today]);
+  }, [found, status, today]);
 
   /** Only dated events belong in cells. A postponed event keeps its status but loses its cell. */
   const dated = useMemo(
@@ -269,12 +390,9 @@ export function EventsExplorer({
       })
     : "";
 
-  const categoryCount = (c: Category) =>
-    c === "All events" ? inCategory.length : searchEvents(query, c, today).length;
-  const filtered = query.trim() !== "" || category !== "All events" || status !== "all";
+  const filtered = query.trim() !== "" || status !== "all";
   const reset = () => {
     setQuery("");
-    setCategory("All events");
     setStatus("all");
     setPickedDate("");
     setMonth(monthKeyOf(searchEvents("", "All events", "")[0]?.date ?? "2026-01-01"));
@@ -291,8 +409,8 @@ export function EventsExplorer({
               <h2>Events and initiatives.</h2>
             </div>
             <p className="section-intro">
-              Every project, webinar, workshop and competition the club has run or is planning.
-              Search the record, or filter by what is coming up.
+              Every published club project and initiative in one place. Search the record, or filter
+              by what is coming up.
             </p>
           </div>
         )}
@@ -306,7 +424,7 @@ export function EventsExplorer({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search events by name, type or date"
+              placeholder="Search events by name or date"
               autoComplete="off"
             />
             {query ? (
@@ -339,21 +457,6 @@ export function EventsExplorer({
             >
               {id === "all" ? "All events" : eventDisplayLabels[id]}
               <b>{counts[id]}</b>
-            </button>
-          ))}
-        </div>
-
-        <div className="ev-categories" role="group" aria-label="Filter events by category">
-          {categories.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className="chip"
-              aria-pressed={category === c}
-              onClick={() => setCategory(c)}
-            >
-              {c}
-              {c !== "All events" && <small>{categoryCount(c)}</small>}
             </button>
           ))}
         </div>
@@ -482,6 +585,7 @@ export function EventsExplorer({
                                 event={event}
                                 status={eventDisplayStatus(event, today)}
                                 onSelect={() => setPickedDate(day.date)}
+                                onOpen={openDetail}
                               />
                             ))}
                             {list.length > 3 && (
@@ -530,6 +634,7 @@ export function EventsExplorer({
                     key={event.title}
                     event={event}
                     status={eventDisplayStatus(event, today)}
+                    onOpen={openDetail}
                   />
                 ))}
               </div>
@@ -561,6 +666,7 @@ export function EventsExplorer({
                   key={event.title}
                   event={event}
                   status={eventDisplayStatus(event, today)}
+                  onOpen={openDetail}
                 />
               ))}
             </div>
@@ -570,6 +676,24 @@ export function EventsExplorer({
         <div className="ev-help">
           <AskDirectors />
         </div>
+
+        <dialog
+          ref={dialogRef}
+          className="ev-dialog"
+          aria-labelledby="event-dialog-title"
+          onClose={() => setDetailEvent(null)}
+          onClick={(event) => {
+            if (event.target === dialogRef.current) closeDetail();
+          }}
+        >
+          {detailEvent && (
+            <EventDialogContent
+              event={detailEvent}
+              status={eventDisplayStatus(detailEvent, today)}
+              onClose={closeDetail}
+            />
+          )}
+        </dialog>
       </div>
     </section>
   );
