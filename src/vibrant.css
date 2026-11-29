@@ -9,6 +9,22 @@
   --v-rose: oklch(0.72 0.085 10);
 }
 
+/* Fluid full-page shell. The old 1200px column left too much empty margin on wide screens;
+   this keeps content anchored toward both edges while preserving comfortable reading gutters. */
+.site-container {
+  width: 100%;
+  max-width: 1760px;
+  padding-inline: clamp(20px, 3vw, 56px);
+  margin-inline: auto;
+}
+/* Copy grows with the page instead of collapsing into a narrow centre column. */
+.hero-copy {
+  max-width: min(100%, clamp(560px, 48vw, 760px));
+}
+.section-intro {
+  max-width: min(100%, clamp(400px, 34vw, 560px));
+}
+
 /* Intro: a gold launch card with restrained colour washes behind the wordmark. */
 .intro-stage {
   background:
@@ -876,6 +892,77 @@ footer::before {
   }
   .board-wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Wide screens: let each section use the full shell with deliberate multi-column flow.
+   Public sections are scoped with .section so portal grids in dash.css stay unchanged. */
+@media (min-width: 1400px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(480px, 0.95fr);
+    gap: clamp(70px, 6vw, 120px);
+  }
+  .hero-copy {
+    font-size: 19px;
+  }
+  .section-heading {
+    gap: 80px;
+  }
+  .section-intro {
+    font-size: 17px;
+  }
+  .stats-card .stat {
+    padding: 40px 28px;
+  }
+  .home-links {
+    grid-auto-rows: minmax(210px, auto);
+  }
+  .section .award-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .section .about-lead {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(50px, 5vw, 96px);
+  }
+  .section .about-facts {
+    gap: clamp(16px, 2vw, 28px);
+  }
+  .section .avenue-board {
+    grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
+  }
+  .section .cal-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(360px, 26vw, 460px);
+    gap: clamp(24px, 3vw, 48px);
+  }
+  .section .cal-undated .ev-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .section .report-stats {
+    gap: clamp(16px, 2vw, 28px);
+  }
+  .section .report-layout {
+    grid-template-columns: minmax(300px, 0.7fr) minmax(0, 1.3fr);
+    gap: clamp(24px, 3vw, 48px);
+  }
+  .section .help-desk {
+    gap: clamp(24px, 3vw, 48px);
+  }
+  .faq-section .faq-layout {
+    gap: clamp(50px, 5vw, 100px);
+  }
+  .collab-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .media-wall {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .board-wall {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .join-layout {
+    gap: clamp(80px, 8vw, 160px);
+  }
+  .footer-top {
+    gap: clamp(50px, 5vw, 90px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
