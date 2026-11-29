@@ -13,6 +13,7 @@
 - [x] Production build re-checked after the Lovable commits: adapter installed, no demo chunks or demo account strings. Live deployment not verified from this checkout.
 - [x] Consent approved by owner (2026-11-28). School/advisor sign-off was not independently verified here.
 - [x] Enable student registration with name and grade only.
+- [ ] Grant first President/Admin access to the owner's designated email. Blocked: no account exists for that email in Lovable Cloud as of 2026-11-29; the owner must submit Request access first.
 ## Update: rebuild, then Lovable handoff
 
 Done earlier: formal redesign with partial glassmorphism, participation wording, calendar export, split public routes, member/director/admin portals, dev-only demo, tests and docs.
