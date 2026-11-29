@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { askClubFn } from "./ask-club.functions";
 import type {
   Announcement,
   AnnouncementCategory,
@@ -188,6 +189,82 @@ export async function signOutUser() {
   if (isDemoMode()) return (await demo()).signOutUser();
   const { error } = await db().auth.signOut();
   if (error) throw new Error(error.message);
+}
+
+// Password change and recovery. Demo mode has no real accounts, so it refuses instead of faking success.
+const demoPasswordMessage = "Password changes are not available in the development demo.";
+
+/** Sends a recovery link. The auth service answers the same way for unknown addresses, so this never reveals who has an account. */
+export async function requestPasswordReset(email: string) {
+  if (isDemoMode()) throw new Error(demoPasswordMessage);
+  const { error } = await db().auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/reset-password`,
+  });
+  if (error) throw new Error(error.message);
+}
+
+/** Calls `onReady` once the browser holds a session created by a recovery link. */
+export function subscribeRecovery(onReady: () => void) {
+  if (isDemoMode()) return () => {};
+  // Read the hash before the client consumes it.
+  const fromLink = /type=recovery/.test(window.location.hash);
+  const { data } = db().auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY" || (fromLink && session && event !== "SIGNED_OUT")) onReady();
+  });
+  return () => data.subscription.unsubscribe();
+}
+
+/** True when a recovery link failed (expired or already used), judged from the URL the auth service returned. */
+export function recoveryLinkFailed() {
+  return (
+    /error(_code)?=/.test(window.location.hash) || /error(_code)?=/.test(window.location.search)
+  );
+}
+
+async function saveNewPassword(newPassword: string) {
+  const client = db();
+  const { error } = await client.auth.updateUser({ password: newPassword });
+  if (error) throw new Error(error.message);
+  // If the old password was exposed, other sessions may belong to someone else: end them.
+  const { error: otherError } = await client.auth.signOut({ scope: "others" });
+  if (otherError) throw new Error(otherError.message);
+}
+
+/** Used on the recovery page, where the recovery link is the proof of identity. */
+export async function setPasswordAfterRecovery(newPassword: string) {
+  if (isDemoMode()) throw new Error(demoPasswordMessage);
+  await saveNewPassword(newPassword);
+}
+
+/** Used while signed in: the current password is checked first so a borrowed, unlocked device cannot change it. */
+export async function changePassword(currentPassword: string, newPassword: string) {
+  if (isDemoMode()) throw new Error(demoPasswordMessage);
+  const client = db();
+  const { data, error: userError } = await client.auth.getUser();
+  if (userError) throw new Error(userError.message);
+  const email = data.user?.email;
+  if (!email) throw new Error("You need to be signed in to change your password.");
+  const { error: verifyError } = await client.auth.signInWithPassword({
+    email,
+    password: currentPassword,
+  });
+  if (verifyError) throw new Error("Your current password is not correct.");
+  await saveNewPassword(newPassword);
+}
+
+/** Member-only club assistant. Sends the question and the member's session token; returns the answer text. */
+export async function askClub(question: string) {
+  if (isDemoMode()) throw new Error("The club assistant is not available in the development demo.");
+  const { data, error } = await db().auth.getSession();
+  if (error) throw new Error(error.message);
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Please sign in again to use the assistant.");
+  const result = await askClubFn({
+    data: { question },
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!result.ok) throw new Error(result.message);
+  return result.answer;
 }
 
 // Announcements

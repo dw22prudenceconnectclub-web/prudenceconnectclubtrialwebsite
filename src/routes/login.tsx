@@ -240,6 +240,12 @@ function Login() {
             </Button>
           </form>
 
+          {mode === "in" && (
+            <Link to="/forgot-password" className="auth-back">
+              Forgot your password?
+            </Link>
+          )}
+
           {demo && import.meta.env.DEV && (
             <div className="auth-demo">
               <p className="tile-label">Development demo</p>

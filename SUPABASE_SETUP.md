@@ -51,6 +51,8 @@ on conflict (user_id) do update set role = 'admin';
 
 The SQL migration itself does not know your email, which is why this manual step exists. Never commit the account password; change it after the first sign-in.
 
+**Second root account:** `dw22prudence2010@gmail.com` is also configured as an admin. Easiest path: after both addresses have signed up and confirmed their email, run `supabase/first-admin.sql` once; it promotes both and skips any address that has not signed up yet. Turn on two-step verification for this Google account and keep its password out of the repo and chats.
+
 ## 5. Verify row level security with a non-admin account
 
 Create a second account through the site and sign in as it. Confirm all of the following:

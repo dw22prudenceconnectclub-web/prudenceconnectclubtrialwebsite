@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PortalGate, PortalShell } from "@/components/portal/ui";
+import { AccountSecurityPanel } from "@/components/portal/account";
 import { PortalOverview } from "@/components/portal/dashboard";
 import { BugReportPanel, ProfileCard } from "@/components/portal/member";
 import { siteHead } from "@/components/site/page";
@@ -32,6 +33,7 @@ function DirectorPortal() {
           "Duties",
           "Announcements",
           "Report a problem",
+          "Account security",
         ]}
       >
         <PortalOverview portal="director" />
@@ -42,6 +44,7 @@ function DirectorPortal() {
         <DutyManager />
         <AnnouncementManager />
         <BugReportPanel />
+        <AccountSecurityPanel />
       </PortalShell>
     </PortalGate>
   );

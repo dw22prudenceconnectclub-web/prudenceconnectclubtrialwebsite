@@ -15,11 +15,13 @@ import { Route as AwardsRouteImport } from './routes/awards'
 import { Route as BoardRouteImport } from './routes/board'
 import { Route as CollabsRouteImport } from './routes/collabs'
 import { Route as EventsRouteImport } from './routes/events'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MediaRouteImport } from './routes/media'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PortalIndexRouteImport } from './routes/portal.index'
 import { Route as PortalAdminRouteImport } from './routes/portal.admin'
 import { Route as PortalDirectorRouteImport } from './routes/portal.director'
@@ -55,6 +57,11 @@ const EventsRoute = EventsRouteImport.update({
   path: '/events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
@@ -78,6 +85,11 @@ const MediaRoute = MediaRouteImport.update({
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalIndexRoute = PortalIndexRouteImport.update({
@@ -108,11 +120,13 @@ export interface FileRoutesByFullPath {
   '/board': typeof BoardRoute
   '/collabs': typeof CollabsRoute
   '/events': typeof EventsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/media': typeof MediaRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/portal/admin': typeof PortalAdminRoute
   '/portal/director': typeof PortalDirectorRoute
   '/portal/member': typeof PortalMemberRoute
@@ -125,11 +139,13 @@ export interface FileRoutesByTo {
   '/board': typeof BoardRoute
   '/collabs': typeof CollabsRoute
   '/events': typeof EventsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/media': typeof MediaRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/portal/admin': typeof PortalAdminRoute
   '/portal/director': typeof PortalDirectorRoute
   '/portal/member': typeof PortalMemberRoute
@@ -143,11 +159,13 @@ export interface FileRoutesById {
   '/board': typeof BoardRoute
   '/collabs': typeof CollabsRoute
   '/events': typeof EventsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/media': typeof MediaRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/portal/admin': typeof PortalAdminRoute
   '/portal/director': typeof PortalDirectorRoute
   '/portal/member': typeof PortalMemberRoute
@@ -162,11 +180,13 @@ export interface FileRouteTypes {
     | '/board'
     | '/collabs'
     | '/events'
+    | '/forgot-password'
     | '/help'
     | '/join'
     | '/login'
     | '/media'
     | '/reports'
+    | '/reset-password'
     | '/portal/admin'
     | '/portal/director'
     | '/portal/member'
@@ -179,11 +199,13 @@ export interface FileRouteTypes {
     | '/board'
     | '/collabs'
     | '/events'
+    | '/forgot-password'
     | '/help'
     | '/join'
     | '/login'
     | '/media'
     | '/reports'
+    | '/reset-password'
     | '/portal/admin'
     | '/portal/director'
     | '/portal/member'
@@ -196,11 +218,13 @@ export interface FileRouteTypes {
     | '/board'
     | '/collabs'
     | '/events'
+    | '/forgot-password'
     | '/help'
     | '/join'
     | '/login'
     | '/media'
     | '/reports'
+    | '/reset-password'
     | '/portal/admin'
     | '/portal/director'
     | '/portal/member'
@@ -214,11 +238,13 @@ export interface RootRouteChildren {
   BoardRoute: typeof BoardRoute
   CollabsRoute: typeof CollabsRoute
   EventsRoute: typeof EventsRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   HelpRoute: typeof HelpRoute
   JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
   MediaRoute: typeof MediaRoute
   ReportsRoute: typeof ReportsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   PortalAdminRoute: typeof PortalAdminRoute
   PortalDirectorRoute: typeof PortalDirectorRoute
   PortalMemberRoute: typeof PortalMemberRoute
@@ -269,6 +295,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/help': {
       id: '/help'
       path: '/help'
@@ -302,6 +335,13 @@ declare module '@tanstack/react-router' {
       path: '/reports'
       fullPath: '/reports'
       preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal/': {
@@ -342,11 +382,13 @@ const rootRouteChildren: RootRouteChildren = {
   BoardRoute: BoardRoute,
   CollabsRoute: CollabsRoute,
   EventsRoute: EventsRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   HelpRoute: HelpRoute,
   JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,
   MediaRoute: MediaRoute,
   ReportsRoute: ReportsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   PortalAdminRoute: PortalAdminRoute,
   PortalDirectorRoute: PortalDirectorRoute,
   PortalMemberRoute: PortalMemberRoute,
