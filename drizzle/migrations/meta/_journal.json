@@ -8,6 +8,13 @@
       "when": 1795842730650,
       "tag": "0000_connect_secure_club_portal",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796041830251,
+      "tag": "0001_portal_v2",
+      "breakpoints": true
     }
   ]
 }

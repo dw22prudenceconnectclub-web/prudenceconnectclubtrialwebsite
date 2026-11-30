@@ -23,6 +23,7 @@ export type Database = {
           created_at: string
           id: string
           title: string
+          updated_at: string | null
         }
         Insert: {
           author_id?: string | null
@@ -32,6 +33,7 @@ export type Database = {
           created_at?: string
           id?: string
           title: string
+          updated_at?: string | null
         }
         Update: {
           author_id?: string | null
@@ -41,6 +43,7 @@ export type Database = {
           created_at?: string
           id?: string
           title?: string
+          updated_at?: string | null
         }
         Relationships: [
           {
@@ -91,6 +94,44 @@ export type Database = {
           },
         ]
       }
+      bug_reports: {
+        Row: {
+          created_at: string
+          details: string
+          id: string
+          page: string
+          reporter_id: string
+          status: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          details?: string
+          id?: string
+          page?: string
+          reporter_id?: string
+          status?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          details?: string
+          id?: string
+          page?: string
+          reporter_id?: string
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bug_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       duties: {
         Row: {
           assignee_id: string
@@ -98,9 +139,11 @@ export type Database = {
           created_by: string | null
           details: string
           due_date: string | null
+          due_time: string | null
           id: string
           status: string
           title: string
+          urgency: string
         }
         Insert: {
           assignee_id: string
@@ -108,9 +151,11 @@ export type Database = {
           created_by?: string | null
           details?: string
           due_date?: string | null
+          due_time?: string | null
           id?: string
           status?: string
           title: string
+          urgency?: string
         }
         Update: {
           assignee_id?: string
@@ -118,9 +163,11 @@ export type Database = {
           created_by?: string | null
           details?: string
           due_date?: string | null
+          due_time?: string | null
           id?: string
           status?: string
           title?: string
+          urgency?: string
         }
         Relationships: [
           {
@@ -132,6 +179,151 @@ export type Database = {
           },
           {
             foreignKeyName: "duties_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duty_attachments: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          duty_id: string
+          id: string
+          kind: string
+          label: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          duty_id: string
+          id?: string
+          kind?: string
+          label: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          duty_id?: string
+          id?: string
+          kind?: string
+          label?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duty_attachments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duty_attachments_duty_id_fkey"
+            columns: ["duty_id"]
+            isOneToOne: false
+            referencedRelation: "duties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duty_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          duty_id: string
+          from_user: string | null
+          id: string
+          reason: string
+          to_user: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          duty_id: string
+          from_user?: string | null
+          id?: string
+          reason: string
+          to_user?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          duty_id?: string
+          from_user?: string | null
+          id?: string
+          reason?: string
+          to_user?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duty_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duty_events_duty_id_fkey"
+            columns: ["duty_id"]
+            isOneToOne: false
+            referencedRelation: "duties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duty_events_from_user_fkey"
+            columns: ["from_user"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duty_events_to_user_fkey"
+            columns: ["to_user"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media_items: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          published: boolean
+          thumbnail_url: string | null
+          title: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          published?: boolean
+          thumbnail_url?: string | null
+          title: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          published?: boolean
+          thumbnail_url?: string | null
+          title?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_items_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -216,6 +408,44 @@ export type Database = {
         }
         Relationships: []
       }
+      sessions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string
+          session_date: string
+          status: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string
+          session_date: string
+          status?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string
+          session_date?: string
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           role: string
@@ -261,6 +491,17 @@ export type Database = {
         Returns: undefined
       }
       app_role: { Args: never; Returns: string }
+      duty_handover_candidates: {
+        Args: never
+        Returns: {
+          full_name: string
+          id: string
+        }[]
+      }
+      hand_over_duty: {
+        Args: { duty: string; new_assignee: string; reason_text: string }
+        Returns: undefined
+      }
       is_admin: { Args: never; Returns: boolean }
       is_staff: { Args: never; Returns: boolean }
       reply_to_message: {
