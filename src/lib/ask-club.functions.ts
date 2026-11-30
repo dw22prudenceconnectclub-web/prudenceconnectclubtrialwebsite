@@ -57,15 +57,3 @@ export const askClubFn = createServerFn({ method: "POST" })
     if (!answer) return fail("The assistant could not answer just now. Please try again.");
     return { ok: true, answer };
   });
-      if (!response.ok) return fail("The assistant could not answer just now. Please try again.");
-      const body = (await response.json()) as {
-        choices?: { message?: { content?: string } }[];
-      };
-      const answer = body.choices?.[0]?.message?.content?.trim();
-      if (!answer) return fail("The assistant did not return an answer. Please try again.");
-      return { ok: true, answer };
-    } catch {
-      // The question text is never logged: members are mostly minors.
-      return fail("The assistant could not answer just now. Please try again.");
-    }
-  });
