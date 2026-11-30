@@ -4,7 +4,6 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   buildFacts,
-  buildMessages,
   cleanQuestion,
   createLimiter,
   questionProblem,
@@ -14,8 +13,6 @@ import {
 
 export type AskResult = { ok: true; answer: string } | { ok: false; message: string };
 
-const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
-const DEFAULT_MODEL = "anthropic/claude-haiku-4.5";
 const allow = createLimiter(10, 10 * 60_000);
 
 const fail = (message: string): AskResult => ({ ok: false, message });
@@ -27,9 +24,6 @@ export const askClubFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<AskResult> => {
     const problem = questionProblem(data.question);
     if (problem) return fail(problem);
-
-    const apiKey = process.env["AI_GATEWAY_API_KEY"];
-    if (!apiKey) return fail("The club assistant is not set up yet.");
 
     // Untyped client: the generated types may not list every portal table.
     const client = context.supabase as unknown as SupabaseClient;
@@ -58,18 +52,11 @@ export const askClubFn = createServerFn({ method: "POST" })
       sessions: (sessions.data ?? []) as AskSession[],
     });
 
-    try {
-      const response = await fetch(GATEWAY_URL, {
-        method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model: process.env["AI_GATEWAY_MODEL"] || DEFAULT_MODEL,
-          messages: buildMessages(cleanQuestion(data.question), facts),
-          max_tokens: 400,
-          temperature: 0.2,
-        }),
-        signal: AbortSignal.timeout(20_000),
-      });
+    const { answerWithGateway } = await import("./ask-club.server");
+    const answer = await answerWithGateway(cleanQuestion(data.question), facts);
+    if (!answer) return fail("The assistant could not answer just now. Please try again.");
+    return { ok: true, answer };
+  });
       if (!response.ok) return fail("The assistant could not answer just now. Please try again.");
       const body = (await response.json()) as {
         choices?: { message?: { content?: string } }[];
