@@ -593,6 +593,7 @@
 .auth-card-head h2 { font-family: var(--font-display); font-size: 30px; margin: 0 0 6px; }
 .auth-card-head p { margin: 0; color: var(--d-muted); font-size: 13.5px; line-height: 1.65; }
 .auth-form { display: grid; gap: 13px; }
+.auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
 .auth-form .tile-label { color: var(--d-muted); }
 .auth-notice { padding: 11px 13px; border-radius: 11px; font-size: 12.5px; line-height: 1.6; }
 .auth-notice { background: color-mix(in oklch, var(--primary) 9%, transparent); border: 1px solid color-mix(in oklch, var(--primary) 18%, transparent); }

@@ -167,6 +167,9 @@ export async function signUp(input: {
   password: string;
   fullName: string;
   grade: string;
+  section: string;
+  phone: string;
+  schoolBranch: string;
   isExternal: boolean;
 }) {
   if (isDemoMode()) return (await demo()).signUp(input);
@@ -178,6 +181,9 @@ export async function signUp(input: {
       data: {
         full_name: input.fullName,
         grade: input.grade,
+        section: input.section,
+        phone: input.phone,
+        school_branch: input.schoolBranch,
         is_external: input.isExternal ? "true" : "false",
       },
     },

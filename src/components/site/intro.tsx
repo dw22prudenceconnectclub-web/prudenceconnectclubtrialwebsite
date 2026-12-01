@@ -30,7 +30,7 @@ export function IntroSplash() {
       const { width, sizes } = fitWordmark(
         widths,
         Math.min(window.innerWidth * 0.92, 1400),
-        window.innerHeight * 0.4,
+        window.innerHeight * 0.34,
       );
       word.style.width = `${width}px`;
       lineEls.forEach((el, i) => {

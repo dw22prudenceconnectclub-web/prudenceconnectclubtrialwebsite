@@ -134,6 +134,9 @@ describe("development demo backend", () => {
       password: "demo1234",
       fullName: "New Demo Member",
       grade: "10",
+      section: "B",
+      phone: "9000000000",
+      schoolBranch: "Dwarka",
       isExternal: true,
     });
     expect(result.needsEmailConfirmation).toBe(true);

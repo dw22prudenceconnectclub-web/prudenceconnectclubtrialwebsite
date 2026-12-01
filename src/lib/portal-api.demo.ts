@@ -54,6 +54,9 @@ function seed(): DemoState {
         id: "demo-admin",
         full_name: "Demo President",
         grade: "12",
+        section: "A",
+        phone: "+91 00000 00000",
+        school_branch: "Dwarka",
         role: "admin",
         status: "approved",
         is_external: false,
@@ -65,6 +68,9 @@ function seed(): DemoState {
         id: "demo-director",
         full_name: "Demo Director",
         grade: "11",
+        section: "A",
+        phone: "+91 00000 00000",
+        school_branch: "Dwarka",
         role: "director",
         status: "approved",
         is_external: false,
@@ -76,6 +82,9 @@ function seed(): DemoState {
         id: "demo-member",
         full_name: "Demo Member",
         grade: "9",
+        section: "A",
+        phone: "+91 00000 00000",
+        school_branch: "Dwarka",
         role: "member",
         status: "approved",
         is_external: false,
@@ -87,6 +96,9 @@ function seed(): DemoState {
         id: "demo-member-2",
         full_name: "Demo Member Two",
         grade: "10",
+        section: "A",
+        phone: "+91 00000 00000",
+        school_branch: "Dwarka",
         role: "member",
         status: "approved",
         is_external: false,
@@ -98,6 +110,9 @@ function seed(): DemoState {
         id: "demo-pending",
         full_name: "Demo Applicant",
         grade: "8",
+        section: "A",
+        phone: "+91 00000 00000",
+        school_branch: "Dwarka",
         role: "member",
         status: "pending",
         is_external: true,
@@ -288,6 +303,9 @@ export async function signUp(input: {
   password: string;
   fullName: string;
   grade: string;
+  section: string;
+  phone: string;
+  schoolBranch: string;
   isExternal: boolean;
 }) {
   const data = store();
@@ -297,6 +315,9 @@ export async function signUp(input: {
     id: id("demo-user"),
     full_name: input.fullName,
     grade: input.grade,
+    section: input.section,
+    phone: input.phone,
+    school_branch: input.schoolBranch,
     role: "member",
     status: "pending",
     is_external: input.isExternal,

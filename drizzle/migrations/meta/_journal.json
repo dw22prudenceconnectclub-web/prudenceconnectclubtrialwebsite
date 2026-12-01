@@ -22,6 +22,13 @@
       "when": 1796142302595,
       "tag": "0002_update_own_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796228702595,
+      "tag": "0003_registration_details",
+      "breakpoints": true
     }
   ]
 }

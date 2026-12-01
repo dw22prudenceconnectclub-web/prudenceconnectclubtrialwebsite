@@ -6,6 +6,9 @@ export type Profile = {
   id: string;
   full_name: string;
   grade: string;
+  section: string;
+  phone: string;
+  school_branch: string;
   role: Role;
   status: ProfileStatus;
   is_external: boolean;

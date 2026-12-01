@@ -14,6 +14,7 @@ import { fieldClass } from "@/components/portal/ui";
 import { useAction } from "@/hooks/use-load";
 import { useAuth } from "@/hooks/use-auth";
 import { signIn, signUp } from "@/lib/portal-api";
+import { normalizePhone, registrationProblem } from "@/lib/registration";
 import { homePath } from "@/lib/portal-types";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 
@@ -82,17 +83,29 @@ function Login() {
         await refresh();
         await navigate({ to: "/portal" });
       } else {
+        const details = {
+          name: String(form.get("name") ?? "").trim(),
+          phone: normalizePhone(String(form.get("phone") ?? "")),
+          grade: String(form.get("grade") ?? "").trim(),
+          section: String(form.get("section") ?? "").trim(),
+          schoolBranch: String(form.get("branch") ?? "").trim(),
+        };
+        const message = registrationProblem(details);
+        if (message) throw new Error(message);
         const result = await signUp({
           email,
           password,
-          fullName: String(form.get("name") ?? "").trim(),
-          grade: String(form.get("grade") ?? "").trim(),
+          fullName: details.name,
+          grade: details.grade,
+          section: details.section,
+          phone: details.phone,
+          schoolBranch: details.schoolBranch,
           isExternal: true,
         });
         setNotice(
           result.needsEmailConfirmation
-            ? "Check your email to confirm your address. An admin will then review your request."
-            : "Request sent. An admin will review it shortly.",
+            ? "Registered. Check your email to confirm your address; an admin will then approve you."
+            : "Registered. An admin will approve you shortly.",
         );
         setMode("in");
       }
@@ -152,7 +165,7 @@ function Login() {
                 setNotice("");
               }}
             >
-              Request access
+              Register here
             </button>
           </div>
 
@@ -192,14 +205,51 @@ function Login() {
                   />
                 </label>
                 <label className="field">
-                  <span className="tile-label">Grade</span>
+                  <span className="tile-label">Phone number</span>
                   <input
                     className={fieldClass}
-                    name="grade"
-                    aria-label="Grade"
-                    placeholder="Grade (e.g. 11 Commerce)"
+                    name="phone"
+                    aria-label="Phone number"
+                    type="tel"
+                    placeholder="+91 98765 43210"
                     required
                     maxLength={20}
+                    autoComplete="tel"
+                  />
+                </label>
+                <div className="auth-row">
+                  <label className="field">
+                    <span className="tile-label">Grade</span>
+                    <input
+                      className={fieldClass}
+                      name="grade"
+                      aria-label="Grade"
+                      placeholder="e.g. 11"
+                      required
+                      maxLength={20}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="tile-label">Section</span>
+                    <input
+                      className={fieldClass}
+                      name="section"
+                      aria-label="Section"
+                      placeholder="e.g. A"
+                      required
+                      maxLength={10}
+                    />
+                  </label>
+                </div>
+                <label className="field">
+                  <span className="tile-label">School branch</span>
+                  <input
+                    className={fieldClass}
+                    name="branch"
+                    aria-label="School branch"
+                    placeholder="e.g. Dwarka"
+                    required
+                    maxLength={60}
                   />
                 </label>
               </>
@@ -236,7 +286,7 @@ function Login() {
             )}
             <Button variant="gold" type="submit" disabled={busy || !configured}>
               <LockKeyhole aria-hidden="true" />
-              {busy ? "Please wait…" : mode === "in" ? "Sign in" : "Send request"}
+              {busy ? "Please wait…" : mode === "in" ? "Sign in" : "Register"}
             </Button>
           </form>
 

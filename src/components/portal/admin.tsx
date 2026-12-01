@@ -121,8 +121,9 @@ export function ApprovalsPanel() {
               <div>
                 <h3 className="text-sm font-medium">{profile.full_name}</h3>
                 <p className="text-xs text-muted-foreground">
-                  Grade {profile.grade || "—"} · {profile.is_external ? "External" : "School"}{" "}
-                  member
+                  Grade {profile.grade || "—"}
+                  {profile.section ? ` ${profile.section}` : ""} ·{" "}
+                  {profile.school_branch || "Branch not given"} · {profile.phone || "No phone"}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -198,6 +199,7 @@ export function PeoplePanel() {
               <tr>
                 <th className="py-2">Name</th>
                 <th>Grade</th>
+                <th>Contact</th>
                 <th>Role</th>
                 <th>Status</th>
                 <th>Rank</th>
@@ -217,7 +219,15 @@ export function PeoplePanel() {
                       {profile.full_name}
                       {self && <span className="block text-xs text-muted-foreground">You</span>}
                     </td>
-                    <td>{profile.grade || "—"}</td>
+                    <td>
+                      {profile.grade || "—"}
+                      {profile.section ? ` ${profile.section}` : ""}
+                    </td>
+                    <td className="text-xs text-muted-foreground">
+                      {profile.phone || "—"}
+                      <br />
+                      {profile.school_branch || "—"}
+                    </td>
                     <td>
                       <select
                         aria-label={`Role for ${profile.full_name}`}
