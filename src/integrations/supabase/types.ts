@@ -25,6 +25,7 @@ export type Database = {
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           author_name?: string
@@ -63,6 +64,7 @@ export type Database = {
           member_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           event_date: string
           event_title: string
@@ -104,6 +106,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: string
@@ -145,6 +148,7 @@ export type Database = {
           title: string
           urgency: string
         }
+        ComputedFields: never
         Insert: {
           assignee_id: string
           created_at?: string
@@ -196,6 +200,7 @@ export type Database = {
           label: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -241,6 +246,7 @@ export type Database = {
           reason: string
           to_user: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -301,6 +307,7 @@ export type Database = {
           title: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -343,6 +350,7 @@ export type Database = {
           status: string
           topic: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -386,6 +394,7 @@ export type Database = {
           show_on_board: boolean
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name: string
@@ -418,6 +427,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -451,6 +461,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           role?: string
           user_id: string
@@ -468,6 +479,7 @@ export type Database = {
           full_name: string | null
           rank_title: string | null
         }
+        ComputedFields: never
         Insert: {
           full_name?: string | null
           rank_title?: string | null
@@ -490,9 +502,9 @@ export type Database = {
         }
         Returns: undefined
       }
-      app_role: { Args: never; Returns: string }
+      app_role: { Args: Record<PropertyKey, never>; Returns: string }
       duty_handover_candidates: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           full_name: string
           id: string
@@ -502,14 +514,18 @@ export type Database = {
         Args: { duty: string; new_assignee: string; reason_text: string }
         Returns: undefined
       }
-      is_admin: { Args: never; Returns: boolean }
-      is_staff: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       reply_to_message: {
         Args: { message: string; reply_text: string }
         Returns: undefined
       }
       set_duty_status: {
         Args: { duty: string; new_status: string }
+        Returns: undefined
+      }
+      update_own_profile: {
+        Args: { new_full_name: string; new_grade: string }
         Returns: undefined
       }
     }

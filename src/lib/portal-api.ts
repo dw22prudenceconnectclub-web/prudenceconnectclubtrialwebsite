@@ -378,6 +378,16 @@ export async function saveAttendance(
 }
 
 // Messages to the directors
+/** Members may change only their own name and grade; rank, role and approval stay admin-only. */
+export async function updateOwnProfile(input: { full_name: string; grade: string }) {
+  if (isDemoMode()) return (await demo()).updateOwnProfile(input);
+  done(
+    await db().rpc("update_own_profile", {
+      new_full_name: input.full_name.trim(),
+      new_grade: input.grade.trim(),
+    }),
+  );
+}
 export async function sendMessage(input: { topic: string | null; body: string }) {
   if (isDemoMode()) return (await demo()).sendMessage(input);
   done(await db().from("messages").insert(input));

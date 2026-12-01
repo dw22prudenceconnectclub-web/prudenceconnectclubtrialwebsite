@@ -20,6 +20,7 @@ import {
   setDutyStatus,
   submitBugReport,
   updateMessage,
+  updateOwnProfile,
 } from "@/lib/portal-api";
 import {
   bugStatuses,
@@ -42,7 +43,10 @@ import {
 } from "@/lib/portal-types";
 
 export function ProfileCard() {
-  const { profile, email } = useAuth();
+  const { profile, email, refresh } = useAuth();
+  const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const { busy, error, run } = useAction();
   if (!profile) return null;
   const rows: [string, string][] = [
     ["Name", profile.full_name],
@@ -50,16 +54,91 @@ export function ProfileCard() {
     ["Rank", profile.rank_title || roleLabels[profile.role]],
     ["Email", email ?? "—"],
   ];
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const ok = await run(async () => {
+      await updateOwnProfile({
+        full_name: String(form.get("full_name") ?? ""),
+        grade: String(form.get("grade") ?? ""),
+      });
+      await refresh();
+    });
+    if (ok) {
+      setEditing(false);
+      setSaved(true);
+    }
+  }
   return (
     <Panel title="My profile">
-      <dl className="grid gap-4 sm:grid-cols-4">
-        {rows.map(([k, v]) => (
-          <div key={k}>
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">{k}</dt>
-            <dd className="mt-1 break-words text-sm">{v}</dd>
+      {editing ? (
+        <form onSubmit={save} className="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+          <label className="grid gap-1 text-sm">
+            Name
+            <input
+              name="full_name"
+              defaultValue={profile.full_name}
+              required
+              minLength={2}
+              maxLength={80}
+              className={fieldClass}
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            Grade
+            <input
+              name="grade"
+              defaultValue={profile.grade}
+              required
+              maxLength={20}
+              className={fieldClass}
+            />
+          </label>
+          <div className="flex gap-2">
+            <Button type="submit" variant="gold" disabled={busy}>
+              {busy ? "Saving…" : "Save"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setEditing(false)}
+              disabled={busy}
+            >
+              Cancel
+            </Button>
           </div>
-        ))}
-      </dl>
+          <ErrorLine message={error} />
+        </form>
+      ) : (
+        <>
+          <dl className="grid gap-4 sm:grid-cols-4">
+            {rows.map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">{k}</dt>
+                <dd className="mt-1 break-words text-sm">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-4 flex items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setSaved(false);
+                setEditing(true);
+              }}
+            >
+              Edit name and grade
+            </Button>
+            {saved && (
+              <span className="text-sm text-muted-foreground" role="status">
+                Profile saved.
+              </span>
+            )}
+          </div>
+        </>
+      )}
     </Panel>
   );
 }

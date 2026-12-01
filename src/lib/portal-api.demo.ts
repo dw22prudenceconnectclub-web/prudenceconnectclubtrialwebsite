@@ -476,6 +476,14 @@ export async function saveAttendance(
   persist();
 }
 
+export async function updateOwnProfile(input: { full_name: string; grade: string }) {
+  const profile = current();
+  if (!profile) throw new Error("Sign in first.");
+  profile.full_name = input.full_name;
+  profile.grade = input.grade;
+  persist();
+}
+
 export async function sendMessage(input: { topic: string | null; body: string }) {
   const profile = requireApproved();
   store().messages.unshift({
