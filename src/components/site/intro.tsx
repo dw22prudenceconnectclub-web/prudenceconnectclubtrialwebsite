@@ -30,7 +30,7 @@ export function IntroSplash() {
       const { width, sizes } = fitWordmark(
         widths,
         Math.min(window.innerWidth * 0.92, 1400),
-        window.innerHeight * 0.56,
+        window.innerHeight * 0.4,
       );
       word.style.width = `${width}px`;
       lineEls.forEach((el, i) => {
@@ -84,7 +84,7 @@ export function IntroSplash() {
         <span>Rotary District 3011</span>
       </div>
       <div ref={wordRef} className="intro-word" role="img" aria-label="Prudence Connect Club">
-        <img className="intro-logo" src={logo} alt="" width="92" height="92" />
+        <img className="intro-logo" src={logo} alt="" width="240" height="240" />
         <div className="intro-lines" aria-hidden="true">
           {lines.map((line, i) => (
             <span className="intro-line" style={{ "--i": i } as CSSProperties} key={line}>

@@ -307,11 +307,11 @@ footer h2 { font:700 12px var(--font-sans); letter-spacing:2px; text-transform:u
 .intro-stage { --p:0; position:sticky; top:0; z-index:0; height:100svh; margin-top:calc(var(--nav-h) * -1); display:grid; grid-template-rows:auto 1fr auto; padding:clamp(20px, 3vw, 40px) clamp(20px, 3vw, 48px); background:var(--gold); color:var(--hero); overflow:hidden; }
 .intro-meta, .intro-foot { display:flex; justify-content:space-between; gap:16px; font:500 clamp(10px, 1.1vw, 13px)/1.4 ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; letter-spacing:.18em; text-transform:uppercase; opacity:calc(1 - var(--p) * 2.4); }
 .intro-foot { align-items:center; border-top:1px solid color-mix(in oklch, var(--hero) 70%, transparent); padding-top:clamp(12px, 1.6vw, 20px); }
-.intro-word { position:relative; place-self:center; width:min(92vw, 1400px); font-family:"Dela Gothic One", Impact, "Arial Black", sans-serif; text-transform:uppercase; transform:scale(calc(1 + var(--p) * .32)); opacity:calc(1 - var(--p) * .95); will-change:transform, opacity; }
+.intro-word { position:relative; place-self:center; display:flex; flex-direction:column; align-items:center; gap:clamp(14px, 2.4vh, 28px); width:min(92vw, 1400px); font-family:"Dela Gothic One", Impact, "Arial Black", sans-serif; text-transform:uppercase; transform:scale(calc(1 + var(--p) * .32)); opacity:calc(1 - var(--p) * .95); will-change:transform, opacity; }
 .intro-lines { display:flex; flex-direction:column; align-items:center; }
-.intro-word:not([data-fit]) .intro-lines { opacity:0; animation:intro-fallback .01s 1.4s forwards; }
-.intro-line { display:block; width:max-content; font-size:11vw; line-height:.86; letter-spacing:-.01em; white-space:nowrap; animation:intro-rise .9s var(--ease) both; animation-delay:calc(var(--i) * 110ms); }
-.intro-logo { position:absolute; right:0; top:0; transform:translateY(-118%); width:clamp(44px, 6.4vw, 92px); height:auto; aspect-ratio:1; border-radius:50%; object-fit:cover; box-shadow:0 0 0 3px var(--hero); }
+.intro-word:not([data-fit]) .intro-lines { opacity:0; animation:intro-fallback .01s 2.6s forwards; }
+.intro-line { display:block; width:max-content; font-size:11vw; line-height:.86; letter-spacing:-.01em; white-space:nowrap; animation:intro-rise .9s var(--ease) both; animation-delay:calc(1.25s + var(--i) * 140ms); }
+.intro-logo { position:relative; width:clamp(120px, 24vh, 240px); height:auto; aspect-ratio:1; border-radius:50%; object-fit:cover; box-shadow:0 0 0 4px var(--hero), 0 24px 60px oklch(.2 .05 258 / .35); transform:translateY(calc(var(--p) * -40%)) rotate(calc(var(--p) * -25deg)); animation:intro-logo-in 1.5s var(--ease) backwards; }
 .intro-cue { display:inline-flex; align-items:center; gap:10px; color:inherit; }
 .intro-cue svg { width:16px; height:16px; animation:intro-bob 1.6s ease-in-out infinite; }
 .intro-cue:focus-visible { outline:2px solid var(--hero); outline-offset:4px; }
@@ -320,8 +320,9 @@ footer h2 { font:700 12px var(--font-sans); letter-spacing:2px; text-transform:u
 .navbar { transition:transform .35s var(--ease), opacity .35s, visibility 0s; }
 body:has(.intro-stage:not([data-done])) .navbar { transform:translateY(-100%); opacity:0; visibility:hidden; pointer-events:none; transition:transform .35s var(--ease), opacity .35s, visibility 0s .35s; }
 @keyframes intro-rise { from { opacity:0; transform:translateY(32%); } to { opacity:1; transform:none; } }
+@keyframes intro-logo-in { 0% { opacity:0; transform:translateY(45%) scale(.4); } 35% { opacity:1; transform:translateY(45%) scale(1.5); } 60% { transform:translateY(45%) scale(1.5); } 100% { opacity:1; transform:none; } }
 @keyframes intro-fallback { to { opacity:1; } }
 @keyframes intro-bob { 50% { transform:translateY(5px); } }
 @media (scripting:none) { body:has(.intro-stage) .navbar { transform:none; opacity:1; visibility:visible; pointer-events:auto; } }
 @media (max-width:767px) { :root { --nav-h:73px; } .intro-meta span:nth-child(2) { display:none; } }
-@media (prefers-reduced-motion:reduce) { .intro-stage { position:relative; } .intro-word { transform:none; opacity:1; } .intro-meta, .intro-foot { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .intro-stage { position:relative; } .intro-word { transform:none; opacity:1; } .intro-logo, .intro-line { animation:none; } .intro-meta, .intro-foot { opacity:1; } }
