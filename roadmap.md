@@ -26,6 +26,6 @@ Portal scope from the whiteboard (members, secretaries and directors, president 
 - [x] Bigger intro logo with fly-up animation (not browser-checked).
 - [ ] Register here: phone, name, grade, section, branch, email, password, ID card + formal photo (private, admin-only). School approved.
 - [ ] Admin dashboard: members, grades, attendance totals, help requests, approvals; post sessions/announcements.
-- [ ] Post real sessions/announcements — waiting on owner's content.
+- [ ] Verify admin can post sessions/announcements and mark attendance (owner adds real content later; post none).
 - [ ] Contact popup: admin picks registered profiles to feature (name, email, phone, photo public). Depends on registration uploads.
 - [ ] Site-wide less-congested redesign; admin-editable site content; portal with no scroll bars.
