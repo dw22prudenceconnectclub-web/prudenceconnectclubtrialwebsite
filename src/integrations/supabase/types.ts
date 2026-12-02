@@ -390,10 +390,7 @@ export type Database = {
           grade: string
           id: string
           is_external: boolean
-          phone: string
           rank_title: string
-          school_branch: string
-          section: string
           show_on_board: boolean
           status: string
         }
@@ -404,10 +401,7 @@ export type Database = {
           grade?: string
           id: string
           is_external?: boolean
-          phone?: string
           rank_title?: string
-          school_branch?: string
-          section?: string
           show_on_board?: boolean
           status?: string
         }
@@ -417,10 +411,7 @@ export type Database = {
           grade?: string
           id?: string
           is_external?: boolean
-          phone?: string
           rank_title?: string
-          school_branch?: string
-          section?: string
           show_on_board?: boolean
           status?: string
         }
