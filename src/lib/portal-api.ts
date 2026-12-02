@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { askClubFn } from "./ask-club.functions";
+import { documentExtension, documentProblem, type DocumentKind } from "./registration";
 import type {
   Announcement,
   AnnouncementCategory,
@@ -11,6 +12,7 @@ import type {
   BugStatus,
   ClubSession,
   Duty,
+  PublicContact,
   DutyAttachment,
   DutyEvent,
   DutyStatus,
@@ -171,6 +173,8 @@ export async function signUp(input: {
   phone: string;
   schoolBranch: string;
   isExternal: boolean;
+  photo?: File | null;
+  idCard?: File | null;
 }) {
   if (isDemoMode()) return (await demo()).signUp(input);
   const { data, error } = await db().auth.signUp({
@@ -189,7 +193,14 @@ export async function signUp(input: {
     },
   });
   if (error) throw new Error(error.message);
-  return { needsEmailConfirmation: data.session === null };
+  // Uploads need a session. Without one (email confirmation required) the member adds them after signing in.
+  let documentsUploaded = false;
+  if (data.session && (input.photo || input.idCard)) {
+    if (input.photo) await uploadMemberDocument("photo", input.photo);
+    if (input.idCard) await uploadMemberDocument("id-card", input.idCard);
+    documentsUploaded = true;
+  }
+  return { needsEmailConfirmation: data.session === null, documentsUploaded };
 }
 export async function signOutUser() {
   if (isDemoMode()) return (await demo()).signOutUser();
@@ -238,6 +249,87 @@ export async function askClub(question: string) {
   });
   if (!result.ok) throw new Error(result.message);
   return result.answer;
+}
+
+// Private member documents (formal photo and ID card). Only the member and staff can open them.
+export async function uploadMemberDocument(kind: DocumentKind, file: File) {
+  if (isDemoMode()) throw new Error("Uploads are not available in the development demo.");
+  const problem = documentProblem(file, kind);
+  if (problem) throw new Error(problem);
+  const client = db();
+  const { data: auth, error: authError } = await client.auth.getUser();
+  if (authError || !auth.user) throw new Error("Please sign in to upload documents.");
+  const path = `${auth.user.id}/${kind}-${Date.now()}.${documentExtension(file.type)}`;
+  const { error: uploadError } = await client.storage
+    .from("member-docs")
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (uploadError) throw new Error(uploadError.message);
+  const { error } = await client.rpc("set_own_documents", {
+    new_id_card_path: kind === "id-card" ? path : "",
+    new_photo_path: kind === "photo" ? path : "",
+  });
+  if (error) throw new Error(error.message);
+  return path;
+}
+
+/** Short-lived link to a stored document, for the member or for staff reviewing an application. */
+export async function getDocumentUrl(path: string) {
+  if (isDemoMode() || !path) return "";
+  const { data, error } = await db().storage.from("member-docs").createSignedUrl(path, 300);
+  if (error) throw new Error(error.message);
+  return data.signedUrl;
+}
+
+/** Admin: feature (or stop featuring) an approved member in the public contact popup. */
+export async function setContactFeatured(target: string, featured: boolean) {
+  if (isDemoMode()) throw new Error("Contact popup is not available in the development demo.");
+  done(await db().rpc("admin_set_contact", { target, featured }));
+}
+
+export async function listPublicContacts(): Promise<PublicContact[]> {
+  if (isDemoMode()) return [];
+  const client = db();
+  const { data, error } = await client.rpc("public_contacts");
+  if (error) throw new Error(error.message);
+  return Promise.all(
+    (data ?? []).map(async (row) => {
+      let photo_url = "";
+      if (row.photo_path) {
+        const signed = await client.storage.from("member-docs").createSignedUrl(row.photo_path, 3600);
+        photo_url = signed.data?.signedUrl ?? "";
+      }
+      return {
+        id: row.id,
+        full_name: row.full_name,
+        rank_title: row.rank_title,
+        email: row.email,
+        phone: row.phone,
+        photo_url,
+      };
+    }),
+  );
+}
+
+// Admin-editable website text. Keys the site does not use are ignored.
+export async function listSiteContent(): Promise<Record<string, string>> {
+  if (isDemoMode()) return {};
+  const { data, error } = await db().from("site_content").select("key, value");
+  if (error) throw new Error(error.message);
+  return Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
+}
+
+export async function saveSiteContent(key: string, value: string) {
+  if (isDemoMode()) throw new Error("Site editing is not available in the development demo.");
+  done(
+    await db()
+      .from("site_content")
+      .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: "key" }),
+  );
+}
+
+export async function deleteSiteContent(key: string) {
+  if (isDemoMode()) throw new Error("Site editing is not available in the development demo.");
+  done(await db().from("site_content").delete().eq("key", key));
 }
 
 // Announcements

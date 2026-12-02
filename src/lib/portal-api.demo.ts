@@ -57,6 +57,10 @@ function seed(): DemoState {
         section: "A",
         phone: "+91 00000 00000",
         school_branch: "Dwarka",
+        email: "",
+        id_card_path: "",
+        photo_path: "",
+        is_contact: false,
         role: "admin",
         status: "approved",
         is_external: false,
@@ -71,6 +75,10 @@ function seed(): DemoState {
         section: "A",
         phone: "+91 00000 00000",
         school_branch: "Dwarka",
+        email: "",
+        id_card_path: "",
+        photo_path: "",
+        is_contact: false,
         role: "director",
         status: "approved",
         is_external: false,
@@ -85,6 +93,10 @@ function seed(): DemoState {
         section: "A",
         phone: "+91 00000 00000",
         school_branch: "Dwarka",
+        email: "",
+        id_card_path: "",
+        photo_path: "",
+        is_contact: false,
         role: "member",
         status: "approved",
         is_external: false,
@@ -99,6 +111,10 @@ function seed(): DemoState {
         section: "A",
         phone: "+91 00000 00000",
         school_branch: "Dwarka",
+        email: "",
+        id_card_path: "",
+        photo_path: "",
+        is_contact: false,
         role: "member",
         status: "approved",
         is_external: false,
@@ -113,6 +129,10 @@ function seed(): DemoState {
         section: "A",
         phone: "+91 00000 00000",
         school_branch: "Dwarka",
+        email: "",
+        id_card_path: "",
+        photo_path: "",
+        is_contact: false,
         role: "member",
         status: "pending",
         is_external: true,
@@ -318,6 +338,10 @@ export async function signUp(input: {
     section: input.section,
     phone: input.phone,
     school_branch: input.schoolBranch,
+    email: input.email.trim().toLowerCase(),
+    id_card_path: "",
+    photo_path: "",
+    is_contact: false,
     role: "member",
     status: "pending",
     is_external: input.isExternal,
@@ -328,7 +352,7 @@ export async function signUp(input: {
   data.profiles.push(profile);
   demoEmails[profile.id] = input.email.trim().toLowerCase();
   persist();
-  return { needsEmailConfirmation: true };
+  return { needsEmailConfirmation: true, documentsUploaded: false };
 }
 
 export async function signOutUser() {

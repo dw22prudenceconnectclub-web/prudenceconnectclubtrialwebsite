@@ -21,6 +21,7 @@ import { awards, board, media, recognition } from "@/data/club";
 import { useAuth } from "@/hooks/use-auth";
 import { useLoad } from "@/hooks/use-load";
 import { useActiveSection } from "@/hooks/use-site-effects";
+import { useSiteText } from "@/hooks/use-site-text";
 import { publicSectionIds, type PublicSectionId } from "@/lib/site-navigation";
 import { listPublicBoard } from "@/lib/portal-api";
 
@@ -60,17 +61,16 @@ const exploreCards: { id: PublicSectionId; label: string; title: string; text: s
 ];
 
 function ExploreSection() {
+  const t = useSiteText();
   return (
     <section id="explore" className="section" aria-labelledby="explore-heading">
       <div className="site-container">
         <div className="section-heading reveal">
           <div>
             <div className="eyebrow">Explore</div>
-            <h2 id="explore-heading">Every way to serve, in one place.</h2>
+            <h2 id="explore-heading">{t("home.explore.title")}</h2>
           </div>
-          <p className="section-intro">
-            Follow the club’s work, or jump straight to the part that matters to you.
-          </p>
+          <p className="section-intro">{t("home.explore.intro")}</p>
         </div>
         <div className="home-links">
           {exploreCards.map((card, index) => (

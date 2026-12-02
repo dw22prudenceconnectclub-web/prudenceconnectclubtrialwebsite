@@ -28,3 +28,30 @@ export function registrationProblem(input: RegistrationInput): string {
     return "Enter your school branch (2 to 60 characters).";
   return "";
 }
+
+export type DocumentKind = "photo" | "id-card";
+export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
+const photoTypes = ["image/jpeg", "image/png", "image/webp"];
+const idTypes = [...photoTypes, "application/pdf"];
+const extensions: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
+/** Checks a chosen file before upload. The storage bucket enforces the same limits on the server. */
+export function documentProblem(file: { type: string; size: number }, kind: DocumentKind): string {
+  const allowed = kind === "photo" ? photoTypes : idTypes;
+  if (!allowed.includes(file.type))
+    return kind === "photo"
+      ? "The photo must be a JPG, PNG or WebP image."
+      : "The ID card must be a JPG, PNG or WebP image, or a PDF.";
+  if (file.size <= 0) return "That file is empty.";
+  if (file.size > MAX_DOCUMENT_BYTES) return "Files can be at most 5 MB.";
+  return "";
+}
+
+export function documentExtension(type: string) {
+  return extensions[type] ?? "bin";
+}

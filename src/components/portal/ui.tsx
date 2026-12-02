@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import { DocumentUploader } from "@/components/portal/documents";
 import { resetDemoData, signOutUser } from "@/lib/portal-api";
 import { useDemoMode } from "@/hooks/use-demo-mode";
 import {
@@ -80,6 +81,14 @@ export function PortalGate({ portal, children }: { portal: Portal; children: Rea
             ? "An admin must approve your account before you can enter the portal."
             : "An admin has declined this account. Please speak to a director."}
         </p>
+        {profile.status === "pending" && (
+          <div className="mt-6 grid justify-items-center gap-2">
+            <h2 className="text-sm font-medium text-foreground">
+              Add your formal photo and ID card
+            </h2>
+            <DocumentUploader />
+          </div>
+        )}
         <Button className="mt-5" variant="outline" onClick={() => void leave()}>
           Sign out
         </Button>

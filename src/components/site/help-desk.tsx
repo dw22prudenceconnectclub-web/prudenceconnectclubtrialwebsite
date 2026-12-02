@@ -10,13 +10,22 @@ import {
   Search,
   Send,
   TriangleAlert,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fieldClass } from "@/components/portal/ui";
 import { Reveal } from "@/components/ui/reveal";
-import { useAction } from "@/hooks/use-load";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useAction, useLoad } from "@/hooks/use-load";
+import { useSiteText } from "@/hooks/use-site-text";
 import { useAuth } from "@/hooks/use-auth";
-import { sendMessage } from "@/lib/portal-api";
+import { listPublicContacts, sendMessage } from "@/lib/portal-api";
 import { contact, faqs, hasContact } from "@/data/club";
 
 const topics = ["General", "Events", "Membership", "Collaboration", "Website"] as const;
@@ -28,6 +37,7 @@ type SendState = "idle" | "needSignIn" | "sent";
  * resolves, and says plainly when sign-in or the backend is missing — no pretend submissions.
  */
 export function HelpDesk() {
+  const t = useSiteText();
   const { userId, profile, configured } = useAuth();
   const { busy, error, run } = useAction();
   const [topic, setTopic] = useState<(typeof topics)[number]>("General");
@@ -65,9 +75,7 @@ export function HelpDesk() {
             <MessageSquareText aria-hidden="true" />
           </span>
         </div>
-        <p className="tile-sub">
-          Messages go to the directors’ inbox. You will see any reply in your portal.
-        </p>
+        <p className="tile-sub">{t("help.compose.intro")}</p>
         {!approved && state === "needSignIn" && (
           <p className="help-callout" role="status">
             <Lock aria-hidden="true" />
@@ -134,41 +142,7 @@ export function HelpDesk() {
       </Reveal>
 
       <Reveal className="help-contact" delay={80}>
-        <div className="tile help-contact-card">
-          <div className="tile-head">
-            <h2 className="tile-title">Other ways to reach us</h2>
-            <span className="icon-chip">
-              <Mail aria-hidden="true" />
-            </span>
-          </div>
-          {hasContact ? (
-            <ul className="help-contact-list">
-              {contact.email && (
-                <li>
-                  <span>Email</span>
-                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
-                </li>
-              )}
-              {contact.phone && (
-                <li>
-                  <span>Phone</span>
-                  <a href={`tel:${contact.phone.replace(/\s/g, "")}`}>{contact.phone}</a>
-                </li>
-              )}
-              {contact.advisor && (
-                <li>
-                  <span>Faculty advisor</span>
-                  <strong>{contact.advisor}</strong>
-                </li>
-              )}
-            </ul>
-          ) : (
-            <p className="tile-sub">
-              Contact details and the faculty advisor have not been published yet. Please speak to a
-              member of the board at Prudence School.
-            </p>
-          )}
-        </div>
+        <ContactsCard />
         <div className="tile help-portal-card tile--navy">
           <span className="tile-label">Member portal</span>
           <h3>Announcements, duties and attendance in one place.</h3>
@@ -182,6 +156,95 @@ export function HelpDesk() {
           </Button>
         </div>
       </Reveal>
+    </div>
+  );
+}
+
+/** "Other ways to reach us": a button that opens a popup of the people the admin chose to feature. */
+function ContactsCard() {
+  const t = useSiteText();
+  const [open, setOpen] = useState(false);
+  const { data: people, loading, error } = useLoad(listPublicContacts, []);
+  const hasAny = hasContact || people.length > 0;
+
+  return (
+    <div className="tile help-contact-card">
+      <div className="tile-head">
+        <h2 className="tile-title">{t("help.contact.title")}</h2>
+        <span className="icon-chip">
+          <Mail aria-hidden="true" />
+        </span>
+      </div>
+      <p className="tile-sub">
+        {hasAny
+          ? "Email or call the people who run the club."
+          : t("help.contact.empty")}
+      </p>
+      {hasAny && (
+        <Button type="button" variant="gold" size="sm" onClick={() => setOpen(true)}>
+          <Users aria-hidden="true" /> View contacts
+        </Button>
+      )}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t("help.contact.title")}</DialogTitle>
+            <DialogDescription>
+              Names, emails, phone numbers and photos are shown with each person’s approval.
+            </DialogDescription>
+          </DialogHeader>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          {loading && <p className="text-sm text-muted-foreground">Loading contacts…</p>}
+          <ul className="grid gap-4">
+            {hasContact && (
+              <li className="grid gap-1 text-sm">
+                <strong>Prudence Connect Club</strong>
+                {contact.advisor && <span>Faculty advisor: {contact.advisor}</span>}
+                {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
+                {contact.phone && (
+                  <a href={`tel:${contact.phone.replace(/\s/g, "")}`}>{contact.phone}</a>
+                )}
+              </li>
+            )}
+            {people.map((person) => (
+              <li key={person.id} className="flex items-center gap-4">
+                {person.photo_url ? (
+                  <img
+                    src={person.photo_url}
+                    alt={`Photo of ${person.full_name}`}
+                    width={64}
+                    height={64}
+                    className="h-16 w-16 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-medium"
+                  >
+                    {person.full_name.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <div className="grid min-w-0 gap-0.5 text-sm">
+                  <strong>{person.full_name}</strong>
+                  <span className="text-muted-foreground">{person.rank_title}</span>
+                  {person.email && (
+                    <a className="break-all" href={`mailto:${person.email}`}>
+                      {person.email}
+                    </a>
+                  )}
+                  {person.phone && (
+                    <a href={`tel:${person.phone.replace(/\s/g, "")}`}>{person.phone}</a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

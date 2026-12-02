@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PortalGate, PortalShell } from "@/components/portal/ui";
-import { AccountSecurityPanel } from "@/components/portal/account";
+import { AccountSecurityPanel, DocumentsPanel } from "@/components/portal/account";
 import { AskClubPanel } from "@/components/portal/ask";
 import { PortalOverview } from "@/components/portal/dashboard";
 import { MemberEvents } from "@/components/portal/events";
@@ -43,6 +43,7 @@ function MemberPortal() {
           "Message the directors",
           "Ask about the club",
           "Report a problem",
+          "My documents",
           "Account security",
         ]}
       >
@@ -56,6 +57,7 @@ function MemberPortal() {
         <ContactDirectorsPanel />
         <AskClubPanel />
         <BugReportPanel />
+        <DocumentsPanel />
         <AccountSecurityPanel />
       </PortalShell>
     </PortalGate>

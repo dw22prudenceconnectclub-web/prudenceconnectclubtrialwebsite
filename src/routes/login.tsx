@@ -14,7 +14,7 @@ import { fieldClass } from "@/components/portal/ui";
 import { useAction } from "@/hooks/use-load";
 import { useAuth } from "@/hooks/use-auth";
 import { signIn, signUp } from "@/lib/portal-api";
-import { normalizePhone, registrationProblem } from "@/lib/registration";
+import { documentProblem, normalizePhone, registrationProblem } from "@/lib/registration";
 import { homePath } from "@/lib/portal-types";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 
@@ -92,6 +92,13 @@ function Login() {
         };
         const message = registrationProblem(details);
         if (message) throw new Error(message);
+        const photoField = form.get("photo");
+        const idField = form.get("idcard");
+        const photo = photoField instanceof File && photoField.size > 0 ? photoField : null;
+        const idCard = idField instanceof File && idField.size > 0 ? idField : null;
+        const fileProblem =
+          (photo && documentProblem(photo, "photo")) || (idCard && documentProblem(idCard, "id-card"));
+        if (fileProblem) throw new Error(fileProblem);
         const result = await signUp({
           email,
           password,
@@ -101,10 +108,13 @@ function Login() {
           phone: details.phone,
           schoolBranch: details.schoolBranch,
           isExternal: true,
+          photo,
+          idCard,
         });
+        const wantedDocuments = Boolean(photo || idCard);
         setNotice(
           result.needsEmailConfirmation
-            ? "Registered. Check your email to confirm your address; an admin will then approve you."
+            ? `Registered. Check your email to confirm your address; an admin will then approve you.${wantedDocuments ? " Sign in after confirming to upload your photo and ID card." : ""}`
             : "Registered. An admin will approve you shortly.",
         );
         setMode("in");
@@ -252,6 +262,30 @@ function Login() {
                     maxLength={60}
                   />
                 </label>
+                <label className="field">
+                  <span className="tile-label">Formal photo</span>
+                  <input
+                    className={fieldClass}
+                    name="photo"
+                    aria-label="Formal photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                  />
+                </label>
+                <label className="field">
+                  <span className="tile-label">Formal ID card</span>
+                  <input
+                    className={fieldClass}
+                    name="idcard"
+                    aria-label="Formal ID card"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                  />
+                </label>
+                <p className="tile-sub">
+                  Private: only you and the club admins can see these. If you cannot upload them
+                  now, you can add them after you sign in.
+                </p>
               </>
             )}
             <label className="field">

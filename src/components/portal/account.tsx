@@ -2,9 +2,22 @@ import { useState, type FormEvent } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorLine, Panel, fieldClass } from "@/components/portal/ui";
+import { DocumentUploader } from "@/components/portal/documents";
 import { useAction } from "@/hooks/use-load";
 import { MIN_PASSWORD_LENGTH, passwordProblem } from "@/lib/password";
 import { changePassword } from "@/lib/portal-api";
+
+/** Shared by the member, director and admin portals. */
+export function DocumentsPanel() {
+  return (
+    <Panel
+      title="My documents"
+      note="Your formal photo and ID card. Private: only you and the club admins can open them."
+    >
+      <DocumentUploader />
+    </Panel>
+  );
+}
 
 /** Shared by the member, director and admin portals. */
 export function AccountSecurityPanel() {

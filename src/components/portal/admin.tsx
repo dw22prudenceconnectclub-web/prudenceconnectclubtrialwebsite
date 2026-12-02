@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty, ErrorLine, Panel, fieldClass } from "./ui";
+import { DocumentLink } from "./documents";
+import { memberStats } from "@/lib/member-stats";
 import { useAuth } from "@/hooks/use-auth";
 import { useAction, useLoad } from "@/hooks/use-load";
 import {
@@ -9,6 +11,7 @@ import {
   listDuties,
   listMessages,
   listProfiles,
+  setContactFeatured,
 } from "@/lib/portal-api";
 import {
   roleLabels,
@@ -125,6 +128,10 @@ export function ApprovalsPanel() {
                   {profile.section ? ` ${profile.section}` : ""} ·{" "}
                   {profile.school_branch || "Branch not given"} · {profile.phone || "No phone"}
                 </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <DocumentLink path={profile.photo_path} label="Photo" />
+                  <DocumentLink path={profile.id_card_path} label="ID card" />
+                </div>
               </div>
               <div className="flex gap-2">
                 <Button
@@ -200,6 +207,8 @@ export function PeoplePanel() {
                 <th className="py-2">Name</th>
                 <th>Grade</th>
                 <th>Contact</th>
+                <th>Documents</th>
+                <th>Public contact</th>
                 <th>Role</th>
                 <th>Status</th>
                 <th>Rank</th>
@@ -227,6 +236,28 @@ export function PeoplePanel() {
                       {profile.phone || "—"}
                       <br />
                       {profile.school_branch || "—"}
+                    </td>
+                    <td>
+                      <div className="grid gap-1">
+                        <DocumentLink path={profile.photo_path} label="Photo" />
+                        <DocumentLink path={profile.id_card_path} label="ID card" />
+                      </div>
+                    </td>
+                    <td>
+                      <label className="flex items-center gap-2 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={profile.is_contact}
+                          disabled={profile.status !== "approved" || action.busy}
+                          onChange={(e) =>
+                            void action.run(async () => {
+                              await setContactFeatured(profile.id, e.target.checked);
+                              await reload();
+                            })
+                          }
+                        />
+                        Show in popup
+                      </label>
                     </td>
                     <td>
                       <select
@@ -294,6 +325,158 @@ export function PeoplePanel() {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+type MemberOverview = { profiles: Profile[]; attendance: AttendanceRow[]; messages: Message[] };
+
+/** One table for the admin: every approved member with grade, attendance totals and help requests. */
+export function MembersOverviewPanel() {
+  const { data, loading, error } = useLoad<MemberOverview>(
+    async () => {
+      const [profiles, attendance, messages] = await Promise.all([
+        listProfiles(),
+        listAttendance(),
+        listMessages(),
+      ]);
+      return { profiles, attendance, messages };
+    },
+    { profiles: [], attendance: [], messages: [] },
+  );
+  const stats = memberStats(data.profiles, data.attendance, data.messages);
+
+  return (
+    <Panel
+      title="Members overview"
+      note="Every approved member with grade, attendance totals and help requests."
+    >
+      <ErrorLine message={error} />
+      {loading ? (
+        <Empty>Loading members…</Empty>
+      ) : stats.length === 0 ? (
+        <Empty>No approved members yet.</Empty>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="text-xs uppercase text-muted-foreground">
+              <tr>
+                <th className="py-2">Name</th>
+                <th>Grade</th>
+                <th>Present</th>
+                <th>Absent</th>
+                <th>Excused</th>
+                <th>Attendance</th>
+                <th>Help requests</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stats.map((row) => (
+                <tr key={row.profile.id} className="border-t border-border">
+                  <td className="py-2">{row.profile.full_name}</td>
+                  <td>
+                    {row.profile.grade || "—"}
+                    {row.profile.section ? ` ${row.profile.section}` : ""}
+                  </td>
+                  <td>{row.present}</td>
+                  <td>{row.absent}</td>
+                  <td>{row.excused}</td>
+                  <td>{row.rate === null ? "—" : `${row.rate}%`}</td>
+                  <td>
+                    {row.totalRequests === 0
+                      ? "—"
+                      : `${row.openRequests} open of ${row.totalRequests}`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+/** Admin editor for the website text listed in data/site-text.ts. Saved text replaces the built-in text. */
+export function SiteTextPanel() {
+  const queryClient = useQueryClient();
+  const { data, loading, error, reload } = useLoad<Record<string, string>>(listSiteContent, {});
+  const action = useAction();
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setDrafts(
+      Object.fromEntries(siteTextFields.map((field) => [field.key, data[field.key] ?? field.fallback])),
+    );
+  }, [data]);
+
+  const refreshSite = async () => {
+    await reload();
+    await queryClient.invalidateQueries({ queryKey: siteContentKey });
+  };
+  const save = (field: SiteTextField) =>
+    void action.run(async () => {
+      const value = (drafts[field.key] ?? "").trim();
+      if (!value || value === field.fallback) await deleteSiteContent(field.key);
+      else await saveSiteContent(field.key, value);
+      await refreshSite();
+    });
+  const reset = (field: SiteTextField) =>
+    void action.run(async () => {
+      await deleteSiteContent(field.key);
+      await refreshSite();
+    });
+
+  return (
+    <Panel
+      title="Website text"
+      note="Change wording on the public site. Reset brings back the original text."
+    >
+      <ErrorLine message={error || action.error} />
+      {loading ? (
+        <Empty>Loading…</Empty>
+      ) : (
+        <div className="grid max-w-2xl gap-4">
+          {siteTextFields.map((field) => (
+            <div key={field.key} className="grid gap-1.5">
+              <label className="text-sm font-medium" htmlFor={`text-${field.key}`}>
+                {field.label}
+              </label>
+              {field.multiline ? (
+                <textarea
+                  id={`text-${field.key}`}
+                  className={fieldClass}
+                  rows={3}
+                  maxLength={4000}
+                  value={drafts[field.key] ?? ""}
+                  onChange={(e) => setDrafts((d) => ({ ...d, [field.key]: e.target.value }))}
+                />
+              ) : (
+                <input
+                  id={`text-${field.key}`}
+                  className={fieldClass}
+                  maxLength={200}
+                  value={drafts[field.key] ?? ""}
+                  onChange={(e) => setDrafts((d) => ({ ...d, [field.key]: e.target.value }))}
+                />
+              )}
+              <div className="flex gap-2">
+                <Button size="sm" variant="gold" disabled={action.busy} onClick={() => save(field)}>
+                  Save
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={action.busy || data[field.key] === undefined}
+                  onClick={() => reset(field)}
+                >
+                  Reset
+                </Button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </Panel>

@@ -1,5 +1,15 @@
 export type Role = "member" | "director" | "admin";
 export type Portal = Role;
+
+/** A member the admin chose to show in the public "Other ways to reach us" popup. */
+export type PublicContact = {
+  id: string;
+  full_name: string;
+  rank_title: string;
+  email: string;
+  phone: string;
+  photo_url: string;
+};
 export type ProfileStatus = "pending" | "approved" | "rejected";
 
 export type Profile = {
@@ -9,6 +19,10 @@ export type Profile = {
   section: string;
   phone: string;
   school_branch: string;
+  email: string;
+  id_card_path: string;
+  photo_path: string;
+  is_contact: boolean;
   role: Role;
   status: ProfileStatus;
   is_external: boolean;
