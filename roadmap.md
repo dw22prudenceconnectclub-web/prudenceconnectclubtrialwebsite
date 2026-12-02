@@ -21,3 +21,11 @@ Done earlier: formal redesign with partial glassmorphism, participation wording,
 Owner then used Lovable to enable login and registration, confirm consent, connect the hosted Supabase-compatible database and install the deployment adapter. The repo now contains Lovable build tooling (`vite.config.ts`, `@lovable.dev/*`, `drizzle/*`, `src/integrations/supabase/*`) and the app code uses the `user_roles` table. There is still no AI chatbot or assistant feature on the site.
 
 Portal scope from the whiteboard (members, secretaries and directors, president and admin): sign-in, roles, attendance, announcements, duties and admin approval of external registrations. Stores names and grades only; no profile photos.
+
+# Dec 2026 request
+- [x] Bigger intro logo with fly-up animation (not browser-checked).
+- [ ] Register here: phone, name, grade, section, branch, email, password, ID card + formal photo (private, admin-only). School approved.
+- [ ] Admin dashboard: members, grades, attendance totals, help requests, approvals; post sessions/announcements.
+- [ ] Post real sessions/announcements — waiting on owner's content.
+- [ ] Contact popup — waiting on owner's names/emails/phones/photo consent.
+- [ ] Site-wide less-congested redesign; admin-editable site content; portal with no scroll bars.
