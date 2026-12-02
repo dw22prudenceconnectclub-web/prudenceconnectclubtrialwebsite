@@ -29,6 +29,13 @@
       "when": 1796228702595,
       "tag": "0003_registration_details",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796228702596,
+      "tag": "0004_member_documents_contacts_site_content",
+      "breakpoints": true
     }
   ]
 }

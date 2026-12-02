@@ -386,32 +386,53 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          email: string
           full_name: string
           grade: string
           id: string
+          id_card_path: string
+          is_contact: boolean
           is_external: boolean
+          phone: string
+          photo_path: string
           rank_title: string
+          school_branch: string
+          section: string
           show_on_board: boolean
           status: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          email?: string
           full_name: string
           grade?: string
           id: string
+          id_card_path?: string
+          is_contact?: boolean
           is_external?: boolean
+          phone?: string
+          photo_path?: string
           rank_title?: string
+          school_branch?: string
+          section?: string
           show_on_board?: boolean
           status?: string
         }
         Update: {
           created_at?: string
+          email?: string
           full_name?: string
           grade?: string
           id?: string
+          id_card_path?: string
+          is_contact?: boolean
           is_external?: boolean
+          phone?: string
+          photo_path?: string
           rank_title?: string
+          school_branch?: string
+          section?: string
           show_on_board?: boolean
           status?: string
         }
@@ -456,6 +477,25 @@ export type Database = {
           },
         ]
       }
+      site_content: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           role: string
@@ -492,6 +532,10 @@ export type Database = {
       }
     }
     Functions: {
+      admin_set_contact: {
+        Args: { featured: boolean; target: string }
+        Returns: undefined
+      }
       admin_update_profile: {
         Args: {
           new_rank: string
@@ -515,13 +559,29 @@ export type Database = {
         Returns: undefined
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_public_photo: { Args: { path: string }; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      public_contacts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          photo_path: string
+          rank_title: string
+        }[]
+      }
       reply_to_message: {
         Args: { message: string; reply_text: string }
         Returns: undefined
       }
       set_duty_status: {
         Args: { duty: string; new_status: string }
+        Returns: undefined
+      }
+      set_own_documents: {
+        Args: { new_id_card_path: string; new_photo_path: string }
         Returns: undefined
       }
       update_own_profile: {
