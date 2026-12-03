@@ -175,11 +175,14 @@ export function PeoplePanel() {
     setDrafts(Object.fromEntries(data.map((profile) => [profile.id, draftOf(profile)])));
   }, [data]);
 
-  const edit = (id: string, patch: Partial<Draft>) =>
+  const edit = (id: string, patch: Partial<Draft>) => {
+    const profile = data.find((p) => p.id === id);
+    if (!profile) return;
     setDrafts((current) => ({
       ...current,
-      [id]: { ...(current[id] ?? draftOf(data.find((p) => p.id === id)!)), ...patch },
+      [id]: { ...(current[id] ?? draftOf(profile)), ...patch },
     }));
+  };
 
   const save = (profile: Profile) => {
     const draft = drafts[profile.id] ?? draftOf(profile);

@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { avenues } from "@/data/club";
+import { useSiteText } from "@/hooks/use-site-text";
 
 const avenueIcons: Record<string, LucideIcon> = {
   club: Users,
@@ -36,6 +37,7 @@ const steps = [
 
 /** About page: a short introduction, an interactive avenue explorer and how a project runs. */
 export function AboutStory() {
+  const t = useSiteText();
   const [active, setActive] = useState<string>(avenues[0].key);
   const current = avenues.find((avenue) => avenue.key === active) ?? avenues[0];
   const CurrentIcon = avenueIcons[current.key] ?? Cog;
@@ -62,7 +64,7 @@ export function AboutStory() {
           <Reveal className="about-lead">
             <div>
               <div className="eyebrow">Who we are</div>
-              <h2 id="about-story-heading">A student club, run by students, backed by Rotary.</h2>
+              <h2 id="about-story-heading">{t("about.title")}</h2>
             </div>
             <p>
               Prudence Connect Club is the Interact Club of Prudence School, Dwarka. Interact is
@@ -96,7 +98,7 @@ export function AboutStory() {
           <Reveal className="section-heading">
             <div>
               <div className="eyebrow">Avenues of Service</div>
-              <h2 id="avenues-heading">Four ways we serve.</h2>
+              <h2 id="avenues-heading">{t("about.avenues")}</h2>
             </div>
             <p className="section-intro">
               Rotary organises service under four avenues. Choose one to see what it means for this
@@ -168,7 +170,7 @@ export function AboutStory() {
           <Reveal className="section-heading">
             <div>
               <div className="eyebrow">How it works</div>
-              <h2 id="process-heading">From an idea to a record.</h2>
+              <h2 id="process-heading">{t("about.process")}</h2>
             </div>
           </Reveal>
           <ol className="process-list">

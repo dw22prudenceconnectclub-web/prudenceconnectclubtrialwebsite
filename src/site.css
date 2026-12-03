@@ -1605,6 +1605,7 @@ footer h2 {
   transform: translateY(calc((1 - var(--m)) * -18px));
 }
 .intro-foot {
+  visibility: hidden;
   align-items: center;
   border-top: 1px solid color-mix(in oklch, var(--hero) 70%, transparent);
   padding-top: clamp(12px, 1.6vw, 20px);
@@ -1649,7 +1650,7 @@ footer h2 {
   width: max-content;
   font-size: 11vw;
   line-height: 0.86;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   white-space: nowrap;
   opacity: var(--t);
   transform: translateY(calc((1 - var(--t)) * 45%));
@@ -1780,3 +1781,6 @@ body:has(.intro-stage:not([data-done])) .navbar {
     opacity: 1;
   }
 }
+
+.intro-stage[style*="--r: 1"] .intro-foot { visibility:visible; }
+@media(prefers-reduced-motion:reduce) { .intro-foot { visibility:visible; } }

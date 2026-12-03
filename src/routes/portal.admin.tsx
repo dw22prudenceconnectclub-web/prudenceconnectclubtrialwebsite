@@ -35,6 +35,7 @@ function AdminPortal() {
         portal="admin"
         title="President / Admin portal"
         sections={[
+          "My profile",
           "Overview",
           "Members overview",
           "Sign-up approvals",

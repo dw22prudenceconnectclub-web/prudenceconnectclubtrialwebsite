@@ -1,6 +1,6 @@
 import { Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -105,6 +105,8 @@ export const slug = (title: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+const PortalSectionContext = createContext("home");
+
 export function PortalShell({
   portal,
   title,
@@ -118,6 +120,7 @@ export function PortalShell({
   children: ReactNode;
 }) {
   const { profile } = useAuth();
+  const [activeSection, setActiveSection] = useState("home");
   const leave = useLeavePortal();
   const demo = useDemoMode();
   const reachable = (Object.keys(portalPaths) as Portal[]).filter(
@@ -169,12 +172,13 @@ export function PortalShell({
 
           {sections.length > 0 && (
             <div className="portal-side-group">
-              <span className="tile-label">On this page</span>
+              <span className="tile-label">Workspace</span>
               <nav className="portal-jump" aria-label="Jump to a section">
+                <Button variant={activeSection === "home" ? "secondary" : "ghost"} onClick={() => setActiveSection("home")}>Home</Button>
                 {sections.map((name) => (
-                  <a key={name} href={`#${slug(name)}`}>
+                  <Button key={name} variant={activeSection === slug(name) ? "secondary" : "ghost"} aria-pressed={activeSection === slug(name)} onClick={() => setActiveSection(slug(name))}>
                     {name}
-                  </a>
+                  </Button>
                 ))}
               </nav>
             </div>
@@ -202,7 +206,9 @@ export function PortalShell({
             </Button>
           </header>
           <main className="portal-content">
-            <div className="dash">{children}</div>
+            <PortalSectionContext.Provider value={activeSection}>
+              <div className={`dash ${activeSection === "home" ? "portal-home-view" : "portal-section-view"}`}>{children}</div>
+            </PortalSectionContext.Provider>
           </main>
         </div>
       </div>
@@ -219,6 +225,8 @@ export function Panel({
   note?: string;
   children: ReactNode;
 }) {
+  const activeSection = useContext(PortalSectionContext);
+  if (activeSection !== slug(title)) return null;
   return (
     <section id={slug(title)} className="tile panel scroll-mt-24">
       <div className="tile-head">

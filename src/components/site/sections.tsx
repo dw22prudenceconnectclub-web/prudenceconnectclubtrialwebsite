@@ -21,6 +21,7 @@ import { ClubGear } from "@/components/club-gear";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { nextEvent } from "@/data/portal";
 import { listPublishedMedia } from "@/lib/portal-api";
+import { useSiteText } from "@/hooks/use-site-text";
 import { AddAllUpcoming, AskDirectors } from "@/components/site/event-actions";
 import { OrbitMark, PhotoFrame } from "@/components/site/showcase";
 import { downloadIcs, eventSlug, googleCalendarUrl } from "@/lib/calendar";
@@ -53,6 +54,7 @@ const avenueIcons: Record<string, LucideIcon> = {
 };
 
 export function Hero({ today }: { today: string | null }) {
+  const t = useSiteText();
   const next = today ? nextEvent(today) : null;
   return (
     <section id="top" className="hero" aria-labelledby="hero-heading">
@@ -62,13 +64,10 @@ export function Hero({ today }: { today: string | null }) {
         <div className="reveal">
           <div className="eyebrow">Interact Club · Rotary International District 3011</div>
           <h1 id="hero-heading">
-            Discover service
-            <br />
-            <em>designed for impact.</em>
+            {t("hero.title")}
           </h1>
           <p className="hero-copy">
-            We bring together the students of Prudence School, Dwarka, to learn, lead and serve
-            through structured projects, workshops and community action.
+            {t("hero.intro")}
           </p>
           <div className="hero-actions">
             <Button variant="gold" asChild className="hero-button">

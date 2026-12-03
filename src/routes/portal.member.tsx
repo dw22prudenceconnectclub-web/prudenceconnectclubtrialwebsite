@@ -36,6 +36,7 @@ function MemberPortal() {
         title="Member portal"
         sections={[
           "My profile",
+          "Completed events",
           "Announcements",
           "My duties",
           "Sessions",

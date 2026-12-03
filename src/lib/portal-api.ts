@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { askClubFn } from "./ask-club.functions";
+import { publicContactsFn } from "./public-contacts.functions";
 import { documentExtension, documentProblem, type DocumentKind } from "./registration";
 import type {
   Announcement,
@@ -288,28 +289,14 @@ export async function setContactFeatured(target: string, featured: boolean) {
 
 export async function listPublicContacts(): Promise<PublicContact[]> {
   if (isDemoMode()) return [];
-  const client = db();
-  const { data, error } = await client.rpc("public_contacts");
-  if (error) throw new Error(error.message);
-  return Promise.all(
-    (data ?? []).map(async (row) => {
-      let photo_url = "";
-      if (row.photo_path) {
-        const signed = await client.storage
-          .from("member-docs")
-          .createSignedUrl(row.photo_path, 3600);
-        photo_url = signed.data?.signedUrl ?? "";
-      }
-      return {
-        id: row.id,
-        full_name: row.full_name,
-        rank_title: row.rank_title,
-        email: row.email,
-        phone: row.phone,
-        photo_url,
-      };
-    }),
-  );
+  const contacts = await publicContactsFn();
+  const browserUrl = import.meta.env.VITE_SUPABASE_URL;
+  return contacts.map((contact) => ({
+    ...contact,
+    photo_url: contact.photo_url && browserUrl
+      ? `${browserUrl}${new URL(contact.photo_url).pathname}${new URL(contact.photo_url).search}`
+      : contact.photo_url,
+  }));
 }
 
 // Admin-editable website text. Keys the site does not use are ignored.
@@ -404,7 +391,7 @@ export async function deleteDuty(id: string) {
 export async function listProfiles() {
   if (isDemoMode()) return (await demo()).listProfiles();
   return withRoles(
-    rows<RawProfile>(await db().from("profiles").select(profileColumns).order("full_name")),
+    rows<RawProfile>(await db().rpc("staff_profiles")),
   );
 }
 export async function adminUpdateProfile(input: {

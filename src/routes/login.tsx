@@ -27,6 +27,8 @@ export const Route = createFileRoute("/login")({
         content: "Sign in to the Prudence Connect Club member, director and admin portals.",
       },
       { property: "og:title", content: "Member Login — Prudence Connect Club" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Sign in or request approval for the club’s member, director and admin portals.",

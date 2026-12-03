@@ -178,11 +178,9 @@ function ContactsCard() {
       <p className="tile-sub">
         {hasAny ? "Email or call the people who run the club." : t("help.contact.empty")}
       </p>
-      {hasAny && (
         <Button type="button" variant="gold" size="sm" onClick={() => setOpen(true)}>
           <Users aria-hidden="true" /> View contacts
         </Button>
-      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] overflow-y-auto">
           <DialogHeader>
@@ -197,6 +195,7 @@ function ContactsCard() {
             </p>
           )}
           {loading && <p className="text-sm text-muted-foreground">Loading contacts…</p>}
+          {!loading && !error && !hasAny && <p className="text-sm text-muted-foreground">No contacts have been published yet.</p>}
           <ul className="grid gap-4">
             {hasContact && (
               <li className="grid gap-1 text-sm">

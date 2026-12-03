@@ -2,6 +2,7 @@
 import { ArrowDown } from "lucide-react";
 import logo from "@/assets/prudence-connect-club-logo.jpeg";
 import { fitWordmark, introPhases, logoTarget } from "@/lib/intro";
+import { useSiteText } from "@/hooks/use-site-text";
 
 const lines = ["Prudence", "Connect", "Club"] as const;
 
@@ -12,6 +13,7 @@ const lines = ["Prudence", "Connect", "Club"] as const;
  * written straight to CSS variables, so scrolling never re-renders React.
  */
 export function IntroSplash() {
+  const t = useSiteText();
   const stageRef = useRef<HTMLElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
@@ -103,8 +105,8 @@ export function IntroSplash() {
       <section ref={stageRef} className="intro-stage" aria-label="Welcome to Prudence Connect Club">
         <div className="intro-meta">
           <span>Interact Club</span>
-          <span>Prudence School · Dwarka</span>
-          <span>Rotary District 3011</span>
+          <span>{t("intro.branch")}</span>
+          <span>{t("intro.district")}</span>
         </div>
         <img
           ref={logoRef}
@@ -125,7 +127,7 @@ export function IntroSplash() {
           </div>
         </div>
         <div className="intro-foot">
-          <span>Service Above Self</span>
+          <span>{t("intro.motto")}</span>
           <a className="intro-cue" href="#home-content" onClick={enter}>
             Scroll to enter <ArrowDown aria-hidden="true" />
           </a>

@@ -11,6 +11,16 @@ export type SiteTextField = {
  * piece of text editable, add it here and read it with `t("key")`.
  */
 export const siteTextFields: SiteTextField[] = [
+  { key: "hero.title", label: "Home: main heading", fallback: "Prudence Connect Club" },
+  { key: "hero.intro", label: "Home: introduction", fallback: "We bring together the students of Prudence School, Dwarka, to learn, lead and serve through structured projects, workshops and community action.", multiline: true },
+  { key: "about.title", label: "About: heading", fallback: "A student club, run by students, backed by Rotary." },
+  { key: "about.avenues", label: "About: service heading", fallback: "Four ways we serve." },
+  { key: "about.process", label: "About: process heading", fallback: "From an idea to a record." },
+  { key: "help.title", label: "Help: heading", fallback: "Questions, answered." },
+  { key: "help.faq", label: "Help: FAQ heading", fallback: "Common questions." },
+  { key: "intro.motto", label: "Introduction: motto", fallback: "Service Above Self" },
+  { key: "intro.branch", label: "Introduction: school branch", fallback: "Prudence School · Dwarka Sector 22" },
+  { key: "intro.district", label: "Introduction: district", fallback: "Rotary District 3011" },
   {
     key: "home.explore.title",
     label: "Home page: “Explore” heading",

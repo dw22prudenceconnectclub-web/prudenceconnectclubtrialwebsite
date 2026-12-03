@@ -36,6 +36,13 @@
       "when": 1796228702596,
       "tag": "0004_member_documents_contacts_site_content",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796265048678,
+      "tag": "0005_protect_private_registration_documents",
+      "breakpoints": true
     }
   ]
 }

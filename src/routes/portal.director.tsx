@@ -27,6 +27,7 @@ function DirectorPortal() {
         portal="director"
         title="Director portal"
         sections={[
+          "My profile",
           "Message inbox",
           "Sessions",
           "Attendance marking",

@@ -584,6 +584,7 @@ export type Database = {
         Args: { new_id_card_path: string; new_photo_path: string }
         Returns: undefined
       }
+      staff_profiles: { Args: Record<PropertyKey, never>; Returns: Json }
       update_own_profile: {
         Args: { new_full_name: string; new_grade: string }
         Returns: undefined

@@ -265,6 +265,7 @@ function ParticipateSection({
 }
 
 function HelpSection() {
+  const t = useSiteText();
   return (
     <div id="help" className="anchor-section">
       <section className="section help-section" aria-labelledby="help-desk-heading">
@@ -272,7 +273,7 @@ function HelpSection() {
           <div className="section-heading reveal">
             <div>
               <div className="eyebrow">Help</div>
-              <h2 id="help-desk-heading">Questions, answered.</h2>
+              <h2 id="help-desk-heading">{t("help.title")}</h2>
             </div>
             <p className="section-intro">
               Send a message to the directors, or search the answers below about joining, approval,
@@ -286,7 +287,7 @@ function HelpSection() {
         <div className="site-container faq-layout">
           <div className="faq-intro">
             <div className="eyebrow">FAQ</div>
-            <h2 id="faq-heading">Common questions.</h2>
+            <h2 id="faq-heading">{t("help.faq")}</h2>
             <p>
               The short answers to the things people ask most. If your question is not here, use the
               message box above.
