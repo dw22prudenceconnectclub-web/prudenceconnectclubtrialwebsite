@@ -295,7 +295,9 @@ export async function listPublicContacts(): Promise<PublicContact[]> {
     (data ?? []).map(async (row) => {
       let photo_url = "";
       if (row.photo_path) {
-        const signed = await client.storage.from("member-docs").createSignedUrl(row.photo_path, 3600);
+        const signed = await client.storage
+          .from("member-docs")
+          .createSignedUrl(row.photo_path, 3600);
         photo_url = signed.data?.signedUrl ?? "";
       }
       return {

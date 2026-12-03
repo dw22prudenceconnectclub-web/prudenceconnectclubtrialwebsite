@@ -51,7 +51,12 @@ export function DocumentUploader() {
         <span className="font-medium">
           Formal photo {profile?.photo_path ? "(uploaded — choose a file to replace)" : ""}
         </span>
-        <input className={inputClass} type="file" name="photo" accept="image/jpeg,image/png,image/webp" />
+        <input
+          className={inputClass}
+          type="file"
+          name="photo"
+          accept="image/jpeg,image/png,image/webp"
+        />
       </label>
       <label className="grid gap-1 text-sm">
         <span className="font-medium">
@@ -64,7 +69,9 @@ export function DocumentUploader() {
           accept="image/jpeg,image/png,image/webp,application/pdf"
         />
       </label>
-      <p className="text-xs text-muted-foreground">JPG, PNG or WebP (ID card can also be a PDF), up to 5 MB.</p>
+      <p className="text-xs text-muted-foreground">
+        JPG, PNG or WebP (ID card can also be a PDF), up to 5 MB.
+      </p>
       {(problem || error) && (
         <p role="alert" className="text-sm text-destructive">
           {problem || error}

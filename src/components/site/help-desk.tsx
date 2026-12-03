@@ -176,9 +176,7 @@ function ContactsCard() {
         </span>
       </div>
       <p className="tile-sub">
-        {hasAny
-          ? "Email or call the people who run the club."
-          : t("help.contact.empty")}
+        {hasAny ? "Email or call the people who run the club." : t("help.contact.empty")}
       </p>
       {hasAny && (
         <Button type="button" variant="gold" size="sm" onClick={() => setOpen(true)}>

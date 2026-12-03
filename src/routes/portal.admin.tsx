@@ -3,7 +3,13 @@ import { PortalGate, PortalShell } from "@/components/portal/ui";
 import { AccountSecurityPanel } from "@/components/portal/account";
 import { PortalOverview } from "@/components/portal/dashboard";
 import { ProfileCard } from "@/components/portal/member";
-import { ApprovalsPanel, OverviewPanel, PeoplePanel } from "@/components/portal/admin";
+import {
+  ApprovalsPanel,
+  MembersOverviewPanel,
+  OverviewPanel,
+  PeoplePanel,
+  SiteTextPanel,
+} from "@/components/portal/admin";
 import { AttendancePanel, InboxPanel } from "@/components/portal/director";
 import { AnnouncementManager, DutyManager, SessionManager } from "@/components/portal/staff";
 import { BugTriage, HealthPanel, MediaManager } from "@/components/portal/admin-tools";
@@ -30,6 +36,7 @@ function AdminPortal() {
         title="President / Admin portal"
         sections={[
           "Overview",
+          "Members overview",
           "Sign-up approvals",
           "People and ranks",
           "Announcements",
@@ -40,12 +47,14 @@ function AdminPortal() {
           "Videos and reels",
           "Bug reports",
           "Website health",
+          "Website text",
           "Account security",
         ]}
       >
         <PortalOverview portal="admin" />
         <ProfileCard />
         <OverviewPanel />
+        <MembersOverviewPanel />
         <ApprovalsPanel />
         <PeoplePanel />
         <AnnouncementManager />
@@ -56,6 +65,7 @@ function AdminPortal() {
         <MediaManager />
         <BugTriage />
         <HealthPanel />
+        <SiteTextPanel />
         <AccountSecurityPanel />
       </PortalShell>
     </PortalGate>

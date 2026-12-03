@@ -1,16 +1,22 @@
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Empty, ErrorLine, Panel, fieldClass } from "./ui";
 import { DocumentLink } from "./documents";
 import { memberStats } from "@/lib/member-stats";
+import { siteTextFields, type SiteTextField } from "@/data/site-text";
+import { siteContentKey } from "@/hooks/use-site-text";
 import { useAuth } from "@/hooks/use-auth";
 import { useAction, useLoad } from "@/hooks/use-load";
 import {
   adminUpdateProfile,
+  deleteSiteContent,
   listAttendance,
   listDuties,
   listMessages,
   listProfiles,
+  listSiteContent,
+  saveSiteContent,
   setContactFeatured,
 } from "@/lib/portal-api";
 import {
@@ -408,7 +414,9 @@ export function SiteTextPanel() {
 
   useEffect(() => {
     setDrafts(
-      Object.fromEntries(siteTextFields.map((field) => [field.key, data[field.key] ?? field.fallback])),
+      Object.fromEntries(
+        siteTextFields.map((field) => [field.key, data[field.key] ?? field.fallback]),
+      ),
     );
   }, [data]);
 

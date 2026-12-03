@@ -44,11 +44,23 @@ describe("memberStats", () => {
   it("totals attendance and help requests per approved member, sorted by name", () => {
     const stats = memberStats(
       [person("b", "Bela"), person("a", "Asha"), person("p", "Pending", "pending")],
-      [att("a", "present", 1), att("a", "absent", 2), att("a", "present", 3), att("b", "excused", 1)],
+      [
+        att("a", "present", 1),
+        att("a", "absent", 2),
+        att("a", "present", 3),
+        att("b", "excused", 1),
+      ],
       [msg("a", "open"), msg("a", "answered"), msg("b", "answered")],
     );
     expect(stats.map((s) => s.profile.full_name)).toEqual(["Asha", "Bela"]);
-    expect(stats[0]).toMatchObject({ present: 2, absent: 1, excused: 0, rate: 67, openRequests: 1, totalRequests: 2 });
+    expect(stats[0]).toMatchObject({
+      present: 2,
+      absent: 1,
+      excused: 0,
+      rate: 67,
+      openRequests: 1,
+      totalRequests: 2,
+    });
     expect(stats[1]).toMatchObject({ present: 0, excused: 1, rate: 0, openRequests: 0 });
   });
 

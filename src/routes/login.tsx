@@ -97,7 +97,8 @@ function Login() {
         const photo = photoField instanceof File && photoField.size > 0 ? photoField : null;
         const idCard = idField instanceof File && idField.size > 0 ? idField : null;
         const fileProblem =
-          (photo && documentProblem(photo, "photo")) || (idCard && documentProblem(idCard, "id-card"));
+          (photo && documentProblem(photo, "photo")) ||
+          (idCard && documentProblem(idCard, "id-card"));
         if (fileProblem) throw new Error(fileProblem);
         const result = await signUp({
           email,
