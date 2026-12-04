@@ -174,7 +174,7 @@ export function PortalShell({
             <div className="portal-side-group">
               <span className="tile-label">Workspace</span>
               <nav className="portal-jump" aria-label="Jump to a section">
-                <Button variant={activeSection === "home" ? "secondary" : "ghost"} onClick={() => setActiveSection("home")}>Home</Button>
+                <Button variant={activeSection === "home" ? "secondary" : "ghost"} aria-pressed={activeSection === "home"} onClick={() => setActiveSection("home")}>Home</Button>
                 {sections.map((name) => (
                   <Button key={name} variant={activeSection === slug(name) ? "secondary" : "ghost"} aria-pressed={activeSection === slug(name)} onClick={() => setActiveSection(slug(name))}>
                     {name}

@@ -23,9 +23,9 @@ Owner then used Lovable to enable login and registration, confirm consent, conne
 Portal scope from the whiteboard (members, secretaries and directors, president and admin): sign-in, roles, attendance, announcements, duties and admin approval of external registrations. Stores names and grades only; no profile photos.
 
 # Dec 2026 request
-- [x] Bigger intro logo with fly-up animation (not browser-checked).
-- [ ] Register here: phone, name, grade, section, branch, email, password, ID card + formal photo (private, admin-only). School approved.
-- [ ] Admin dashboard: members, grades, attendance totals, help requests, approvals; post sessions/announcements.
-- [ ] Verify admin can post sessions/announcements and mark attendance (owner adds real content later; post none).
-- [ ] Contact popup: admin picks registered profiles to feature (name, email, phone, photo public). Depends on registration uploads.
-- [ ] Site-wide less-congested redesign; admin-editable site content; portal with no scroll bars.
+- [x] Logo-only gold introduction, scroll-driven shrink/fly-up and name reveal; desktop and phone checked.
+- [x] Registration fields and private uploads; signed-in upload tested. Confirmation-enabled registration uploads happen after email confirmation and sign-in.
+- [x] Admin member totals, approvals, sessions, announcements and attendance; real signed-in checks completed with temporary test accounts.
+- [x] Selected-profile contact popup with photo; signed-out photo delivery verified.
+- [x] Simplified single-task portal views, hidden scrollbars, quieter public spacing and editable main headings/intro/help text.
+- [ ] Full-site editing beyond current text fields, board visibility and media tools remains incomplete (events, FAQs and all other public content).
